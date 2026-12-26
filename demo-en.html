@@ -1,0 +1,3081 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>sanoTTS 英語QRボイス — QRコード1枚の声で読み上げ</title>
+<style>
+ body{font-family:system-ui,-apple-system,"Hiragino Sans",sans-serif;margin:2rem auto;max-width:880px;padding:0 1rem;line-height:1.6;color:#1a1a1a}
+ h1{font-size:1.5rem} .sub{color:#555}
+ .qrs{display:flex;gap:1.5rem;flex-wrap:wrap;margin:1rem 0}
+ figure{margin:0;text-align:center} figcaption{font-size:.85rem;color:#444;max-width:300px}
+ img.qr{width:300px;height:300px;image-rendering:pixelated;border:1px solid #ddd}
+ textarea{width:100%;font-size:1.05rem;padding:.6rem;box-sizing:border-box}
+ button{font-size:1rem;padding:.55rem 1.4rem;margin:.6rem .4rem .6rem 0;cursor:pointer}
+ #speak{background:#14532d;color:#fff;border:0;border-radius:6px}
+ #status{background:#f4f4f5;border-radius:6px;padding:.7rem 1rem;font-size:.9rem;white-space:pre-wrap;word-break:break-all}
+ canvas{width:100%;height:90px;background:#fafafa;border:1px solid #eee}
+ footer{margin-top:2rem;font-size:.85rem;color:#555}
+ code{font-size:.85em}
+</style>
+</head>
+<body>
+<h1>sanoTTS 英語QRボイス</h1>
+<p class="sub">QRコード1枚（Version 40-L）の中に、8,979パラメータのニューラル音声合成モデルの重み
+（2,795バイト、2.49ビット/パラメータ）が全部入っています。もう1枚は英語の発音規則
+（SGF3、2,795バイト）です。このページは2枚のQRペイロードと推論ランタイムを埋め込んだ
+単一HTMLで、ネットワークなし・ブラウザ標準音声なしで、モデル本来の声で読み上げます。</p>
+
+<div class="qrs">
+ <figure><img class="qr" alt="声モデルQR" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABcgAAAXIAQAAAACmTBDWAAAfFElEQVR42u2d247kVg4EE/v//8z1ort0Iimpxi8G1kDM2jvt6rrEg0Cx8pCZmX/rn0guueSSSy655JJLLrnkkksuueSSSy655JJLLvk/S56fPz9//z7w87ufB//311//df3989vf//s8+vNu+bzo53Wf/zhP+P24yfUu14fO7wsukp93+Hnhz48f0r/+/Cf/1j+SSy655P/In5kuxtdPP5X5t8h+qvdvrf2tvp9K+3niqd7zWJuv+0DORw7uFn3f+Lzn542Cl1nPJZdccsmf6/lvtfxU308xnkw/7ary6Kw/5fpq+U/ZPqX+1Orff652+/czroevDv9zB/j91ecu8qnyXi2SSy655O/1fD4l/V5E0z03/je7U8dtIHNEE0orOe9+qTzXp6Nsb93Gei655JJL/nfq+RGoL9k87Nehl7NzT3Yxn9nvjvc8Oj0k8nMHOOoMbhQ5Ko71XHLJJZf8Sz0/ijca7JZGrn/7XLLb8RJKcBb6eS/U/yPPnDqdq9/P0VyApn4uueSSS/69nl9N+P/9/w60V4vkkksu+a2e1/Rijshx+vOrL4YgHugsn2eeqZhg7DHrtznvNZeSgxGbzNQ565mpwR+vFskll1zyh/58jr5Sugmk7+tY9FdCv355BBSMFH407zpCPVOQyX758MFzyppZE5Bjfy655JJL/l7POU5YUvmtXEMKn9OUd+G9pl44HVPzi2cQ8ZLKzxPYq597yfDo1nouueSSS/6st1TB3GMtnGfsinz+oVxztJk6XE0v0uZ2H8Ai6RZqoAFdBd2rRXLJJZf8oT8/y/bc4MTceA8yns67ZtavWh6uhU7NoJ8ajnsGZtD3TDu6eAykW88ll1xyyR/rORf8A8eVX71ljtbdO/1JrfX3/OHQ7KXkk3Dn/zTv1Fgm21YmFOWt55JLLrnkz/15nTVinSc8j8zdgSx7HqYduzivkjPckl2yMTFzjlXZp0OQ+RR/rxbJJZdc8ls9L2fEq4ovQfw6sMzWxZMy8eqhxukN1GCH9BJeengl2O3f7lyQ671aJJdccsnv9Ty97l9j5RhBLxn9VPCznI/BcdT/0soD+9tgjma981HKIcDXLcirRXLJJZf8sT9P1t7PwON2zt791TOjO6cLIkT1UmewyT9lKzBtgJ4abWkDdGjr1nPJJZdc8rd6jhPKI8Gsvj33cs3uG4LJcU8/xrgMvqC/+oq+QBpGbaMu43WvFskll1zyWz2vKReU9qzF/UAouTr06aNUmqnjIDVdpo/6cvr2I8gccQW3kqGZuvVccskll/yxP6c97pTVebfXGGFEKw6ZJamKvmKNsqYQ5zZrXja51N1R4Mf5c8kll1zy13qemlnhwhAX809hhpRSXTacdWv5H/lxtw2m1H3jnKbyALbMXtRbJJdccsnf9JaZWiHaM+JMZOa8YVpjHzblSJQLJZ01ORM2/Z1YupT0TPfzXi2SSy655E/9+ex+vUbOsdbT1T5Y/MxeEA2n248m/2Dq1cEYMxg/P+JL/Wg9l1xyySV/6s9Lxq5Bcjhy1QghxxbPtGP36hBwehs0O1yaWkoZBayJSEo2Xi2SSy655Pf+vDIrjjLCWp/QfqtaZtboYBgm1XPzwDX7pWUgMwi8C0dmuK1qPZdccsklf+jPeUj50LNDLeci0Zz5wqkTzW26SBEFDrlr47PTiAKNBsPpZ0Teq0VyySWX/FlvuYouRxZTqz0otJxjqTnDq9/eIkzQemMLdWaPuM/tM3KkmzHPQnLJJZf8i97CkE6a1nIOMRxEpFHWtPVLILh0gadHLvaMmB469a4w5cJ9x/5ccskll/y9nl//Ve5X6I3PdEvZMSYd3Fy2jP121OazevczYcPN0esOkeEj1nPJJZdc8ne9BUMrszb6lxsXJJc1mFjroVRP4JVYG0dTgaEp7QXiPO11cSDq1SK55JJLfu/PsQuE1pp9MVeGpjKgaztokvW6m1V6sBxUQzJwkOlPCreYov+55JJLLvl3vWXar4WpFAwXPRmjgRnXDAdRhv1+8mDuUnFGKRfdin2GDIQvCfbnkksuueRf9JZL5MjSq/HAmlNnhz/L5uX3V+evRz0mfWdo3X2mbwXq55JLLrnkf6znlKbPNAkWRWvesI42odMgtS4n46ISKa5qjQDplsaPW8uKm0vNx1vPJZdccsnf9JbVKE911Dd/FZ6KMp9obxrlIcqungmHATT7uTQXvGd9HfBqkVxyySW/1/Pe1J9yNKfV4RonX213p1B0enNlWPAgNR31XCFFtGGEGm89l1xyySV/red0xKKHVmqVH2tEt0lF9uxIsai+mgMty9IFB6uwzz0bTH0Uaz2XXHLJJX+s5zDR+jyKul3j5DeDLY6I72zQTNZDtcHPh8uIC04tSUdpOK8oueSSS/5HvSXddyMSDrkVLNLD8832tp3SbXi3uKeQ4iXDQXRkhiLb4nq2V4vkkksu+b0//5TMqbPNva1fdirhQmmbrdQ84pFWZkfYtSo/nUzEAUYIO863SC655JJ/1VvYa4caeWorNFVuszb2IchQLD/rQaWrhIFH3P3E+hBToPcIjFeL5JJLLvlDf07z26EscrzHO0eIoyahHWKnS3ezXreD+qy2yE0NvyNxlAaLXi2SSy655E96y5GpUWsrXS5dtnFY2op7eF9Y9rsn3SKU52GtSxewuZ3JMqLIq0VyySWX/FbPcRaZdfCY2VODkM6PJl53BSoqy1UXJ53ML+KeKDaSUnZdWFe1nksuueSSP9fzboVn6dk0QOzsiX1TgEFXiSlsxTmLWMuiKY5QzsFM+vW4V4vkkksu+WM9n7XwU3Phd2euZEVazCzH8pqKKcmcuUf0UE8FSAdKOteePu/l1SK55JJL/qi3fP4ru6qvWIvyMF9FeSqNlAMrPYg+D6aOvI2EOdKBeM/i7tUiueSSS36r5ytm7kRRDA8ss6zLB/Gf1GAGtl5J297SzHGmh2ImPeOIDh2qvfVccskll/xbf572QpxyycVEeOocNPW8Lrqs2GHyXA3RQK0pHT+Z9mDMUlus55JLLrnkr3pLbWdyMvCpSZ7q2I+kctxaOio0Z3N0QkveI/PUcWp/LRj+4/y55JJLLvmr3nKpIeWjyMzQq48O/BfrXVp8xy7n0r6TbFEGHgBo6nkmO5V84byi5JJLLvlLf17r+BBgTo/MddAsz8NkGb20BMPz0uudajJxtvUX3QDgCOC+v+SSSy75n/rzMxhYP9wsVFo0rwnFmToXHZ6Uzm3ysBOkUbWpwvSjvbJqPZdccsklf+rP6aFI59vUtHm5Hs4KDZ0S3StNribK4blI3T3Vz9ObN9hYhTO6V4vkkksu+UN/jmBQbhbV2AkDgliUYeBSs+p9YEqtpmo6hXu6B1C978Ea/Vskl1xyyd/q+d30cNr2ls9qdWZ7a01JODjM7FjpmkrkflI44girL1p1Wc8ll1xyyd/qOQwMcTZKN60pubya8pJsjunWeSVdYmZNxUC2WYF3Uz8OQ+es55JLLrnkb/Wcuc4zQ0G7EyySs+AZTJ4jEhrFmqL8LAveZaTLIcazHEqPxtSEi1eL5JJLLvmtnqPSpornigmC8EEXl1nqyLJvmUEpvlpuFPIpZb6i69IDOFSGvFokl1xyye/9OcSPOv3EzmbNLbJ3zzbAnVQP3stDeN/r1sABxfSKaiY7Lsk8aMkll1zy9/4cQ4I0ytqNOQbUqWfDiIUbRVnt+TnorC8Gc1sfrf594MJ1MVjPJZdccsmf+/NOAaWzecpMZfj8TBd4ugFglgXCS2Z/bFJqzdDI8Qyr49OOQuPVIrnkkkv+UM/hscKQN2bGMRP0uGINPW0rRe4YnmPMMZ1tV64v65XUWhhd5/y55JJLLvm73kJh+5ou5HQiJsgZZ9EO6D1TCF/0HWnE7GkcovamEr4cDHwdLyHGq0VyySWX/N6f14Y+Hy8ZhZnOMFbpNppj6GzCEQvNd55UVGipKhnOtqemI63nkksuueSP9TzldH5+ic4bFbZWSWeZllM1n+Oy21tF51Q19c2gFpk4SjOpKCPrueSSSy75o96yLFpqhf/066vsDz1xcWAamGwdNWaZJ7ZJYw20l/vAcPI8MBSwnksuueSSP/fnRyHH3mdNM9YYeqofz/LgGrbcWbHSnSmXKvQrOzQ14tjhSV4tkksuueT3eo4t/MFeUe65oimPFZrsUkZPW3udRr0jj/b0Cx26pkceP/eFWM8ll1xyyb/oLR24vAYDg4Z8hlYsYSVfvoip0fbbHlKbcOGLQY/a8KZyEo3UWySXXHLJ3/WWHiDhtHkb3Ja3Ilf7OZaeML8Z3i1cB51q5DF8Xiuhw5lFvN56Lrnkkkv+XM9hZ9j5Er34Uxr7cPez7VamlPmUQ1c1/xWGBKGnjlqn4kvtzyWXXHLJv+gt08J30nFBM8ga4gonA44GJ6nhK8ofYKbNWDr3Iu3XRZeAig+1nksuueSSP/XnU3HOjCxKt+vLQGslCU0LMZgYr3e5uvYPQ4bqefsDpIce9W+RXHLJJf9Sz6FPt/9h74Ku7aB0i501l5JKPuKcecdf7E6/10870gJLTV4tkksuueQPektSc4VhMlG4aVQ2inBQRFEvk3PcC1oxSdaJaFa2RngzyBmCUT+XXHLJJf/an7O8LkPzHTJ0ddpDH8TBtmgQ3Nxj54iTTtrsq40GaoaGjgOfwu/VIrnkkkv+VM9T4UTtiVWDjD2qPiskruSa6rBvG0YwOz/WLWUvMNskvexjvFokl1xyyR/78zJY4RA5KnynS8ze+adNy5SRV9hZ09d80uGglwrTIy4o+Be0V4vkkksu+b2eY3Onlu/hyLXKLlv55cCFEGeoLVcjfreG6XnIo8NQ0Wn/R+u55JJLLvljPa8Nz1n9NhbvZ9Y+aaoY41izWu0Sc84HB2I94+aoptdJKZR067nkkksu+Us9p2CdTDlsTUkep1lPHX8Oc4tqgjHZ2UM8Gw3Mc8M+fOiijqkX+3PJJZdc8ne9pQ3NZxf3sGpPHV+2ZHJ142kvXRikD/NJ6Y5bm0M4iK2FVPOJJJdccsm/9eed1NzNcjBWAuXkt06jZx/EjKLPT3ocss5ST75de62HWaOz7F3szyWXXHLJ3/pzzIPzsHPaGLG28mvzsxKFqJFXikXWmHlHXMz+OGwswScg+uVKLrnkkr/356nNfIol9xHyet4250raJ/0shMKYa9aC0HQMEuZpGBaNmXj7c8kll1zyl/68Txt7U5ThFK2tdyVn1PNyCTiy+1HRMysKaRBC1KlzUzF0zrdILrnkkn/RW06fXAWcURMcRy+z8kn5ptcoOxv7dPEuR8WjsaRacfgCoJe3P5dccsklf9FbqJXUNg/dEbHfPxhMDHy6cF7Jis+dUQ40Xn/NCrHLdnzsaFLrueSSSy75a3+ejmk+Ijbdsm626IyIhlEAtkQxnD61sMRJdd4DHu4oLa1bzyWXXHLJ3+v51REjFKhnGFNL/5gGP47lbMHTodLwfZkdJdePrshppBoxR9R6Lrnkkkv+3p/XWhAOJ48MQs/yrP38dNpQ9/ecMefUSoK857QNzPXpWBLV/1xyySWX/I/1HLoJxsJ7tXMNg2MkppLltotWMEVOnxh4vGCSMal/y6+3DF68WiSXXHLJb/Wc5XSwyX8UD4yksPjDw7zcW6bnymuHNOdglQHPEFb69oEhdN59rOeSSy655A/9+Wqtc8zLa7szpyZjjX9WOhxPNmf5KmJ4/cRXDBLmarwxy/0rvNd4tUguueSSP9Rz1N9bic86HmUOHKSVMzrOot45Fh99pWPquPcPF92ZHndf6oxXi+SSSy75vZ6jgvKEtF1xT+AQLAHoYj4pq9saM89KMqKnYxkuotjXSWxNo1vPJZdccsnf+nOYngdRcGtO8Th1rWhoJsNVBkVo7NX/X8FGmFnHnn9gw5WKn7OeSy655JI/9ucpiTrLppy25FVaT6Ffc+lnUqXOWmGbiDPRq48vB6+kEqrPD56HSi655JK/9+ezI5kr03l10wlLODSaqTtE++hOLQadjw/j64aLqp05V27q1nPJJZdc8sd6ztDnNjUs8YW7mli9D/wY2zOXFoo0291Cy6ns3GUqP5gVNmc9l1xyySV/qecJjiSx8J+1RgQ9fCCmn6X+rGzQ21jM+iZwBJrr3rFc0vOk31vPJZdccsmf9BbGAfXCKC0W57atWV4BNEFMqTSQZzid/rCexP4dtR7ujtdfXi2SSy655A/9+TLeal9b+GJN1/+VEEoZfTsjhtkVnKfB0DnuA1fvXpoQf/BqkVxyySW/1/MkK7viLPt3W50yK59b275MGtdx6yrf9EusBKRKOypjXfMsJJdccsm/6S2cIZnckp87nmhqJyih/Rb6+s/PU2bn7R4wy8slhVEbRRNayFjPJZdccskf6/nwBHRgZEhLl5K2SwAvXSbVn3PhNJUzBHeuyW3Mhbo759nPeKRXi+SSSy75Q3+eVdMrqzMQRs5TewLmHkBE413eJ+iwG0ZVBOEWOd8GUi7p7vtLLrnkkn+p50Pzre6j2yARJZlzLlPHocEAJMbb968ezNWZ/ozOHNo9Foq8WiSXXHLJH+t5eZOHLXZZAtBpa4nvmD88budDJ8VUKCm2RXFcGlRuDsiEaUfWc8kll1zyN70FJ6GVO3TGV5AVt1c/L6kk1OLxXtVb4yh1H8HmyWR3aghn3PeXXHLJJf9Sz7n0mfvU9yWRTAkt11tk1jlp99TlwTto6o/1+oqerv0kzseMflySSy655F/0FhbWpF1UrpKdEstvVi00BAh2kboUM+25hJ5zMwlSR2dr5wfYq0VyySWX/F7PE6jdzHFuL4CBY1Y9UKkXHRtdZ6X3tKKgLR+Mw7ATryRp/bgkl1xyyb/V86Gi0YGeW8A+Yc+9L1SRGPAp71C69gp4WFOq6cXbTSHOK0ouueSSf+/PB6J4hzBjeXPoV061fZZlYlks0vNlpVak7NRvPo58u9C5y3ouueSSS/5cz6lRX800500G5bT28LvFHyaMft7wBMWlX4apFq6gBneUMu2dgvZqkVxyySW/1fPUjn9ZHya1sMmg0NogrdcFoszgKDVTDgJJzcukvAb6OwKmJ8d6Lrnkkkv+TW8piZq1mp4sJ6QCyUFHX0fUUZ1jDoUYtP+lrJxd/tXFp71lov+55JJLLvlrf976RscEDfM/z1zhYCCm3FigmOQU+e12DiU+e4Al8HJJeX5xZtGrRXLJJZf83p9PW6f0BGMq5q0kkzC5uWYbO+io7hzd8vdIY72WjgHINHKfSHLJJZf8XW/ZunWHW7RLIvrxYUzcXviHL2MtFU15pPP+AHG+LLyoAo31XHLJJZf8i94ya8RkZukdnBo86sjpqkOBvZZCU0lzJbpXGnQlaMCWkf5fbN+9WiSXXHLJ7/U8K0WO4RHVFmNrKFdx5/LnUPyGLXpqhnHmnlGa4yqwvLmyEu3cJ5Jccsklf+/Pw7p6Vjd5Psnoi/JXmR56ubkzYns/D98DyroFdr3YNDq5084rSi655JL/oT9vsbrX8GFTm6TGD7OPTsPV/2QvjjKkaNokBkMvcEWvMFJ8X7CeSy655JLf6/nc10DRCWdV4NknoRBVGDfKet2TkH3zSEdF04W9nb3K1dd6Lrnkkkv+qLdAOd89MwSWgbXiPTII7X7HUqSXlYbzj2WbO71myq8D5QRmPZdccsklf+3PK9azoocGHriria4lfTh1pfKKKjDjUmSmfHc5Hkk/9kn76Kq3SC655JJ/689hZ07PLB570tF8wiA46CilhJ87QIJVUbTlPSbZKaPV5E8boqu3SC655JK/1fMyzaKoPr3WWaPmkL8hqAz0cVb29kSv5OehGUDZN3YURr2FV4vkkksu+b2et65SG/ks1rdnVelmlMXpsC+xJWzKsfNJJ/UwEboNco+S436o5JJLLvm3/hxiOOKXr9aaD1XARI0YMv0ZBZsGAcGkCidZpgx1wwykbexofy655JJL/lLPd1IF84aY2plwhhHJn6jrXOk/g46p6NDbp2cbovcKKXv8q8/3apFccsklf+rPkSeRUCHheOLMzqlAxafuPXUiCneutLEApxazzl/Tvrmeh0ouueSS/43+fM8WYtCceRRtnbi6ak6lVGzcrF79KDCwE5jzJtNb/6fHZ2yd9VxyySWX/LGeLz9EeKsEGsnAWzG3sUQuFSU3EWYY55zyNaesQqvz2h3Nij3yapFccsklf6rnVFXOCSjdcOmDWw181eVyVFzxGOzW6QMQuga0tNKANTvp1SK55JJL/lLPz7lloHGw9LZAMnOTaPa4OGZWzkEr/RmPurJvCOd7Qf/uOor1apFccsklv9Vz7mDWEmfCrLh6Piv6uTFcz+EEIry5qJtggrH2jiDV8FWDBt16Lrnkkkv+3J+vwOXBgeXVM4cD5qttPplyMGqEWjNwzw0+aS0RJW2P26UdaXjWc8kll1zy5/6cRZeeV4giavPcyRpbZ89eYkmpMP1Zv5X82CfWAmqvqNJcUf1ccskll/ytP++M5pXtjN68TdGHI+Gd25yaWDm9O+4Z6cPWSs5ImwSgYz/TMl4tkksuueRP/fkZSQk9WtKD5qWCYwCxfV8uUSSz1oLOa7jxiS8BTM/Ybfn0xItXi+SSSy75vT/vhCDKLlfHnm1yuN4mnQeNso70oj5Ypad5iS94dijOBDXfei655JJL/tCfz0yX40qgCzxaaneoTHGnLLuGfrpsrTtLDv4vYVYd46bzcCRqPZdccsklf67nqaNMTJKU6nE11sPJxtT9IL3oCduWrK0gyi1ZSReMLUrNPUY/Lskll1zy93p+TGlX3hv0FI6Noyc/0c5Vn4Nn3KZUaJIbmnUNQ+tguHhEGvUWySWXXPIv9Xz36OW/FViaz0q3GCrr7QHTm/uZtj9/tEmvJh+jLRhuR5SRV4vkkksu+VM97xa4vG5LdkFJpu3LznheroqBOIOvAlmeuUkelXTOq183IK8WySWXXPIHvQXTigwFwkYQJJHUtmhNq0+tm1JPT7me1xB6rxCFVjEzfUwLVy+vFskll1zye3+erGpeU997dRQroQySGyrmt9FxnKDO0tl7YvJINh17Vx9hPZdccsklf67nU6uaYZAoCzeTo484k1r6n6Et4onLKEOW6dGZsveCSM55xxM2an8uueSSS/6lPy/TROridRCKSXHoMgN5hb8f+p/PbeOzdHcaAxwVvnUe+qVbzyWXXHLJH+t5JYHSB3Eqkjnde2O4/NT2mV79/JT6tdcfluvj7rUtvFJDimef1HouueSSS/5Qz2e13OVgnqHn+UqZW/MttXK0zboQhwHt/VTrshRI+b7UhI39ueSSSy75Sz1nAU9tYZZH4jIkr81PuivCGpHSCdQSfhUInoO908ydLIFNgFeL5JJLLvlDPee2Trnl1i4RhlrKIiuhky1mypcRVxvoVmYdy3k5ofOGwd9bzyWXXHLJn/SWvYq5tkGZMRcEBbHcYqrx5oteZ6SpuwWm0DOce0f03N3oy3ouueSSS/7Wn6cmEOHOtVJEOYMC36yVK5dZEkm5dCELI23WmxVcNGWtTqnfei655JJL/lDPy+0KJlnZURctpCD3YipXlKOHJ2uIngI9BJm2BMtwVXTK33H045Jccskl/1rPy4p8UJT7Fw+JoFzfn3uo0PSm0H0fac214GC2nb6m7Lis55JLLrnkj/WcXllzjxg6HrqzZlm2wW3FNpcGn9BCgEecPAT9CC+n2IdN/9ifSy655JJ/r+fB5OB0HjR1kPQ6Z51lcqQl1YBX3748X2bab/camzmbSsGtZfRXlFxyySX/3p9fzTfXg9axJt22yjix0p7pbD4s6BViwaPQnSrNIXh6o9OH16tFcskll/xez9NnlRgMv7lozdyWgrAnRM376PJZP9IvphR56DxnLamXVdXPJZdccsm/1vO5Rwth2DCPFlqI9+xQixo8RB++nNGnhlsw3d5pd/xKAMtdrxbJJZdc8ls9p9tVu6FXO14TJknWYEzWKEv6pXBcPK4vvT7KeRmMSAbp0HHfX3LJJZf8Sz0vHxWWVLTTsx3MEVAXjKb0OGL5nPfEOiUabJGmvhCsNLqc9/FqkVxyySV/6s858k2Fm8aHA3+X2fOHkxo35JTLVKw0DVsQfYQuH+GlfKhOW63nkksuueQP9Xy16sGefVi5K60iU78rU9wpEZ6pcTTSpWCTjrqrJaLUb9VbJJdccsnf6zmTIvbOfycNnS6ZvXt5t6C61+4RXV9KPu8xl6nRyaPQ1F3Fei655JJL/lzPw6C3jgRlVx2mgV5vUNub7QjzeQadAiCEt8DTv7reO5yCVz+XXHLJJf8b9XxPs1SbnjDJIlDSd+tMM4DeTEqWGWPJKFwmbStexmfofy655JJL/rfq+fnFc/nuTaDhcPnyzKrFzmXNEq4mtQ9MOaJ3vz7255JLLrnkf6jn2OpfEnm5ppSGMmvvP4y+6Jhp3jHKsWUN1tTgeU065jax6NUiueSSS36v5+iC17wipskn68y0TjNTFXxusRblwhKcd9Z+6OcmcmwZMS4DgcZ6Lrnkkkv+VM//lX8kl1xyySWXXHLJJZdccskll1xyySWXXHLJJZf8n/vzX9uYMZ9dhRFkAAAAAElFTkSuQmCC">
+ <figcaption>声モデルQR（1枚）<br>SNQ1 2,795 B → 8,979 weights + 80 phases<br>
+ SHA-256 <code>9159ef7b…70bbe</code></figcaption></figure>
+ <figure><img class="qr" alt="発音規則QR" src="data:image/png;base64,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">
+ <figcaption>発音規則QR（1枚）<br>SGF3 2,795 B（546 rules + 190 exceptions）<br>
+ SHA-256 <code>208cbaaa…ca6c4</code></figcaption></figure>
+</div>
+
+<label for="text">English text</label>
+<textarea id="text" rows="3">Hello! Every weight of this voice fits inside a single QR code.</textarea>
+<div>
+ <button id="speak">▶ 読み上げる</button>
+ <button id="preset2">例文2</button>
+ <button id="wav" disabled>WAVを保存</button>
+</div>
+<canvas id="wave" width="840" height="90"></canvas>
+<p id="status">初期化中…</p>
+
+<footer>
+ 出典: Ampixa Labs <a href="https://github.com/Ampixa/sanoTTS">sanoTTS</a>（qr/、web/tiny_voice.js ほか）。
+ 音質指標（公式・英語200文）: QR版 WER 11.04% / UTMOS22 2.46（16bit版は WER 6.09% / 2.92）。
+ 推論ランタイムと発音規則はQRの外（このHTML内）です。重みと規則だけがQRに入っています。
+</footer>
+
+<script>
+"use strict";
+// ===== web/nano_front.js (Ampixa/sanoTTS) =====
+const __nano_front = (() => {
+/*
+ * Duration + acoustic front end of the nano voices (int8 front_q8.bin -> mel-100), browser / Node.
+ *
+ * One-to-one JavaScript port of the folded-weight inference path of pypkg/sanotts/nano.py: NanoWeights (the
+ * int8 / float32 row reader driven by nano_q8_meta.h), _front_plan, _residual_stack (_conv_k, _silu_tanh),
+ * duration_forward, acoustic_plan, acoustic_frames, acoustic_halo_frames, is_local. The Python code runs in
+ * float32 (numpy); every elementwise step here is rounded with Math.fround in the same order, and each matmul
+ * accumulates in float64 and rounds once (numpy's sgemm accumulates in float32 in an unspecified order, so the
+ * two agree to float32 rounding, not bit for bit).
+ *
+ * Layout: activations are channel-major [C, T] Float32Arrays, as the Python [C, T] arrays; acoustic_frames
+ * returns mel [100, hi - lo] channel-major, the layout nano_dsp.js DspStream.push takes.
+ *
+ * ES module, no dependencies.
+ */
+
+const fround = Math.fround;
+
+/** `#define NAME value` lines of nano_q8_meta.h -> { NAME: int }. */
+function parse_meta_header(text) {
+  const out = {};
+  const re = /^#define\s+([A-Z0-9_]+)\s+(-?\d+)\s*$/;
+  for (const line of String(text).split(/\r?\n/)) {
+    const m = re.exec(line.trim());
+    if (m) out[m[1]] = Number(m[2]);
+  }
+  if (!('NANO_FRONT_BYTES' in out)) throw new Error('nano_front: this does not look like a nano meta header');
+  return out;
+}
+
+function is_local(meta) { return (meta.NANO_LOCAL_FEATURES || 0) === 1; }
+
+/** Frames of context each side that make acoustic_frames exact. */
+function acoustic_halo_frames(meta) { return meta.NANO_AC_DEPTH * 2 * Math.floor(meta.NANO_AC_KERNEL / 2); }
+
+function duration_halo_tokens(meta) { return meta.NANO_DUR_DEPTH * 2 * Math.floor(meta.NANO_DUR_KERNEL / 2); }
+
+function token_halo_tokens(meta) { return meta.NANO_AC_TOKEN_DEPTH * 2 * Math.floor(meta.NANO_AC_KERNEL / 2); }
+
+class NanoWeights {
+  /** front: Uint8Array of front_q8.bin; meta: parse_meta_header() of the voice's nano_q8_meta.h. */
+  constructor(front, meta) {
+    if (!(front instanceof Uint8Array)) throw new TypeError('nano_front: front must be a Uint8Array');
+    if (front.length !== meta.NANO_FRONT_BYTES) {
+      throw new Error(`nano_front: front blob is ${front.length} bytes, header says ${meta.NANO_FRONT_BYTES}`);
+    }
+    this.front = front;
+    this.m = meta;
+    this.dv = new DataView(front.buffer, front.byteOffset, front.byteLength);
+    this._plan = null;
+  }
+
+  _need(key) {
+    if (!(key in this.m)) throw new Error(`nano_front: header lacks ${key}`);
+    return this.m[key];
+  }
+
+  _f32(off, count) {
+    if (off + 4 * count > this.front.length) throw new Error('nano_front: f32 region past the end of the blob');
+    const out = new Float32Array(count);
+    for (let i = 0; i < count; i++) out[i] = this.dv.getFloat32(off + 4 * i, true);
+    return out;
+  }
+
+  /** One weight region -> { weight: Float32Array [out, inFlat] (dequantised), bias: Float32Array [out] }. */
+  front_q8(name, outCh, inFlat) {
+    const offW = this._need(`NOFF_${name}_W8`), offS = this._need(`NOFF_${name}_SCALE`);
+    const offB = this._need(`NOFF_${name}_BIAS`), n16 = this._need(`NANO_${name}_N16`);
+    const weight = new Float32Array(outCh * inFlat);
+    if ((this.m.NANO_WEIGHT_FORMAT || 0) === 1) {
+      for (let o = 0; o < outCh; o++) for (let i = 0; i < inFlat; i++) {
+        weight[o * inFlat + i] = this.dv.getFloat32(offW + 4 * (o * n16 + i), true);
+      }
+    } else {
+      if (offW + outCh * n16 > this.front.length) throw new Error(`nano_front: ${name} rows past the end of the blob`);
+      const scale = this._f32(offS, outCh);
+      for (let o = 0; o < outCh; o++) for (let i = 0; i < inFlat; i++) {
+        weight[o * inFlat + i] = fround(this.dv.getInt8(offW + o * n16 + i) * scale[o]); // q.astype(f32) * scale
+      }
+    }
+    return { weight, bias: this._f32(offB, outCh) };
+  }
+
+  front_f32(name, count) { return this._f32(this._need(`NOFF_${name}_F32`), count); }
+}
+
+/** The front end's weights with constants folded (nano._front_plan), built once per NanoWeights. */
+function _front_plan(w) {
+  if (w._plan) return w._plan;
+  const m = w.m;
+  const blocks = (prefix, depth, hidden, kernel) => {
+    const out = [];
+    for (let b = 0; b < depth; b++) {
+      const c0 = w.front_q8(`${prefix}${b}_C0`, hidden, hidden * kernel);
+      const c1 = w.front_q8(`${prefix}${b}_C1`, hidden, hidden * kernel);
+      const scale = w.front_f32(`${prefix}${b}_SCALE`, 1)[0];
+      const w1 = new Float32Array(c1.weight.length), b1 = new Float32Array(hidden);
+      for (let i = 0; i < w1.length; i++) w1[i] = c1.weight[i] * scale; // float64 product, rounded to float32
+      for (let i = 0; i < hidden; i++) b1[i] = c1.bias[i] * scale;
+      out.push({ w0: c0.weight, b0: c0.bias, w1, b1 });
+    }
+    return out;
+  };
+  const v = m.NANO_VOCAB, hd = m.NANO_DUR_HIDDEN, ha = m.NANO_AC_HIDDEN, mels = m.NANO_MELS;
+  const durE = w.front_f32('DUR_EMB', v * hd), acE = w.front_f32('AC_EMB', v * ha);
+  const proj = w.front_q8('DUR_PROJ', hd, hd + 3), tproj = w.front_q8('AC_TPROJ', ha, ha + 2);
+  const fproj = w.front_q8('AC_FPROJ', ha, ha + 3);
+  const dout = w.front_q8('DUR_OUT', 1, hd), aout = w.front_q8('AC_OUT', mels, ha);
+  const embTable = (pw, cols, E, H) => { // (pw[:, :H] @ E.T) in float64 -> float32, [H, v]
+    const out = new Float32Array(H * v);
+    for (let h = 0; h < H; h++) for (let t = 0; t < v; t++) {
+      let s = 0.0;
+      for (let k = 0; k < H; k++) s += pw[h * cols + k] * E[t * H + k];
+      out[h * v + t] = s;
+    }
+    return out;
+  };
+  const cols = (W, nIn, from, n, H) => { // W[:, from:from+n] -> [H, n]
+    const out = new Float32Array(H * n);
+    for (let h = 0; h < H; h++) for (let j = 0; j < n; j++) out[h * n + j] = W[h * nIn + from + j];
+    return out;
+  };
+  w._plan = {
+    dur_emb: embTable(proj.weight, hd + 3, durE, hd),
+    dur_feat: cols(proj.weight, hd + 3, hd, 3, hd),
+    dur_b: proj.bias,
+    dur_blocks: blocks('DUR_B', m.NANO_DUR_DEPTH, hd, m.NANO_DUR_KERNEL),
+    dur_out_w: dout.weight, dur_out_b: dout.bias[0],
+    tok_emb: embTable(tproj.weight, ha + 2, acE, ha),
+    tok_feat: cols(tproj.weight, ha + 2, ha, 2, ha),
+    tok_b: tproj.bias,
+    tok_blocks: blocks('AC_TB', m.NANO_AC_TOKEN_DEPTH, ha, m.NANO_AC_KERNEL),
+    fr_tok: cols(fproj.weight, ha + 3, 0, ha, ha),
+    fr_feat: cols(fproj.weight, ha + 3, ha, 3, ha),
+    fr_b: fproj.bias,
+    fr_blocks: blocks('AC_FB', m.NANO_AC_DEPTH, ha, m.NANO_AC_KERNEL),
+    out_w: aout.weight, out_b: aout.bias,
+  };
+  return w._plan;
+}
+
+/** conv1d for kernel > 1, 'same' zero padding: x [Cin, T], w [Cout, Cin*K] (k fastest) -> [Cout, T]. */
+function _conv_k(x, cin, t, w, b, kernel) {
+  const cout = b.length, pad = kernel >> 1, out = new Float32Array(cout * t), acc = new Float64Array(t);
+  for (let co = 0; co < cout; co++) {
+    acc.fill(0);
+    for (let ci = 0; ci < cin; ci++) {
+      const xr = ci * t;
+      for (let k = 0; k < kernel; k++) {
+        const wv = w[(co * cin + ci) * kernel + k], sh = k - pad;
+        const s0 = Math.max(0, -sh), s1 = Math.min(t, t - sh);
+        for (let s = s0; s < s1; s++) acc[s] += wv * x[xr + s + sh];
+      }
+    }
+    const o = co * t, bv = b[co];
+    for (let s = 0; s < t; s++) out[o + s] = fround(acc[s]) + bv; // out = w @ gathered (f32); out += b
+  }
+  return out;
+}
+
+/** x * sigmoid(x) as x * (1 + tanh(x / 2)) / 2, every step rounded to float32 (nano._silu_tanh). */
+function _silu_tanh(x) {
+  const h = new Float32Array(x.length);
+  for (let i = 0; i < x.length; i++) {
+    const xv = x[i];
+    let v = fround(xv * 0.5);
+    v = fround(Math.tanh(v));
+    v = fround(v + 1.0);
+    v = fround(v * xv);
+    h[i] = v * 0.5;
+  }
+  return h;
+}
+
+/** residual_block over folded (w0, b0, w1 * scale, b1 * scale) layers; x [C, T]. */
+function _residual_stack(x, c, t, blocks, kernel) {
+  for (const { w0, b0, w1, b1 } of blocks) {
+    const h = _conv_k(_silu_tanh(_conv_k(x, c, t, w0, b0, kernel)), c, t, w1, b1, kernel);
+    for (let i = 0; i < h.length; i++) h[i] = h[i] + x[i];
+    x = h;
+  }
+  return x;
+}
+
+/** float32 np.linspace(0, 1, n) (one zero when n == 1). */
+function _unit_ramp(n) {
+  const out = new Float32Array(n);
+  if (n > 1) {
+    const step = 1.0 / (n - 1);
+    for (let i = 0; i < n - 1; i++) out[i] = i * step;
+    out[n - 1] = 1.0;
+  }
+  return out;
+}
+
+function roundHalfEven(x) { // np.round
+  const r = Math.round(x);
+  return (Math.abs(x % 1) === 0.5 && r % 2 !== 0) ? r - 1 : r;
+}
+
+function checkIds(w, ids) {
+  const v = w.m.NANO_VOCAB;
+  if (!ids.length) throw new Error('nano: empty phoneme id sequence');
+  for (const id of ids) {
+    if (!Number.isInteger(id) || id < 0 || id >= v) throw new Error(`nano: phoneme id ${id} outside the vocabulary (${v})`);
+  }
+}
+
+/** Phoneme ids -> Int32Array of frame counts, one per token (nano.duration_forward). */
+function duration_forward(w, ids, length_scale = 1.0) {
+  checkIds(w, ids);
+  const m = w.m, p = _front_plan(w), n = ids.length, H = m.NANO_DUR_HIDDEN, V = m.NANO_VOCAB;
+  const x = new Float32Array(H * n);
+  for (let h = 0; h < H; h++) for (let t = 0; t < n; t++) x[h * n + t] = p.dur_emb[h * V + ids[t]];
+  if (is_local(m)) {
+    for (let h = 0; h < H; h++) {
+      const c = fround(p.dur_feat[h * 3 + 2] + p.dur_b[h]);
+      for (let t = 0; t < n; t++) x[h * n + t] = x[h * n + t] + c;
+    }
+  } else {
+    const ramp = _unit_ramp(n);
+    const lh = fround(Math.log1p(Math.max(n, 1)) / Math.log1p(m.NANO_DUR_MAX_TOKENS));
+    for (let h = 0; h < H; h++) {
+      const c = fround(fround(fround(p.dur_feat[h * 3 + 1] * lh) + p.dur_feat[h * 3 + 2]) + p.dur_b[h]);
+      for (let t = 0; t < n; t++) {
+        x[h * n + t] = x[h * n + t] + fround(p.dur_feat[h * 3] * ramp[t]);
+        x[h * n + t] = x[h * n + t] + c;
+      }
+    }
+  }
+  const y = _residual_stack(x, H, n, p.dur_blocks, m.NANO_DUR_KERNEL);
+  const out = new Int32Array(n), maxD = m.NANO_DUR_MAX_DURATION;
+  for (let t = 0; t < n; t++) {
+    let s = 0.0;
+    for (let h = 0; h < H; h++) s += p.dur_out_w[h] * y[h * n + t];
+    const logd = fround(fround(s) + p.dur_out_b);
+    const d = roundHalfEven(fround(Math.max(fround(Math.exp(logd)), 1.0) * length_scale));
+    out[t] = Math.min(Math.max(d, 1), maxD);
+  }
+  return out;
+}
+
+/** Token stage + frame features (nano.acoustic_plan): { token_x, frame_token, frame_feats [3, T], token_f, frames }. */
+function acoustic_plan(w, ids, durations) {
+  checkIds(w, ids);
+  if (durations.length !== ids.length) throw new Error('nano: one duration per token is required');
+  const m = w.m, p = _front_plan(w), n = ids.length, H = m.NANO_AC_HIDDEN, V = m.NANO_VOCAB;
+  const local = is_local(m);
+  let maxDur = m.NANO_DUR_MAX_DURATION;
+  if (!local) { maxDur = 1.0; for (const d of durations) maxDur = Math.max(maxDur, fround(d)); }
+  const lmax = Math.log1p(maxDur);
+  const hint = new Float32Array(n);
+  for (let t = 0; t < n; t++) hint[t] = fround(Math.log1p(fround(durations[t]))) / lmax;
+  const x = new Float32Array(H * n), ramp = local ? null : _unit_ramp(n);
+  for (let h = 0; h < H; h++) for (let t = 0; t < n; t++) {
+    let v = p.tok_emb[h * V + ids[t]];
+    if (!local) v = fround(v + fround(p.tok_feat[h * 2] * ramp[t]));
+    v = fround(v + fround(p.tok_feat[h * 2 + 1] * hint[t]));
+    x[h * n + t] = v + p.tok_b[h];
+  }
+  const token_x = _residual_stack(x, H, n, p.tok_blocks, m.NANO_AC_KERNEL);
+  let frames = 0;
+  for (const d of durations) {
+    if (!Number.isInteger(d) || d < 0) throw new Error(`nano: bad duration ${d}`);
+    frames += d;
+  }
+  const frame_token = new Int32Array(frames), feats = new Float32Array(3 * frames);
+  const fr = local ? null : _unit_ramp(frames), tokenCount = fround(Math.max(n - 1, 1));
+  let f = 0;
+  for (let t = 0; t < n; t++) {
+    const d = durations[t], span = fround(d - 1);
+    for (let j = 0; j < d; j++, f++) {
+      frame_token[f] = t;
+      if (!local) { feats[f] = fr[f]; feats[frames + f] = fround(t) / tokenCount; }
+      feats[2 * frames + f] = span > 0 ? fround(j) / span : 0.0;
+    }
+  }
+  const token_f = new Float32Array(H * n);
+  for (let h = 0; h < H; h++) for (let t = 0; t < n; t++) {
+    let s = 0.0;
+    for (let k = 0; k < H; k++) s += p.fr_tok[h * H + k] * token_x[k * n + t];
+    token_f[h * n + t] = fround(s) + p.fr_b[h];
+  }
+  return { token_x, n_tokens: n, frame_token, frame_feats: feats, token_f, frames };
+}
+
+/** The frame stage over frames [lo, hi) only -> mel Float32Array [100, hi - lo] (nano.acoustic_frames). */
+function acoustic_frames(w, plan, lo, hi) {
+  if (!(0 <= lo && lo <= hi && hi <= plan.frames)) throw new Error(`nano: frame range [${lo}, ${hi}) is invalid`);
+  const m = w.m, p = _front_plan(w), H = m.NANO_AC_HIDDEN, n = plan.n_tokens, t = hi - lo, T = plan.frames;
+  const x = new Float32Array(H * t), ff = plan.frame_feats;
+  for (let h = 0; h < H; h++) for (let s = 0; s < t; s++) {
+    const f = lo + s;
+    const proj = p.fr_feat[h * 3] * ff[f] + p.fr_feat[h * 3 + 1] * ff[T + f] + p.fr_feat[h * 3 + 2] * ff[2 * T + f];
+    x[h * t + s] = plan.token_f[h * n + plan.frame_token[f]] + fround(proj);
+  }
+  const y = _residual_stack(x, H, t, p.fr_blocks, m.NANO_AC_KERNEL);
+  const mels = m.NANO_MELS, out = new Float32Array(mels * t), acc = new Float64Array(t);
+  for (let c = 0; c < mels; c++) {
+    acc.fill(0);
+    for (let h = 0; h < H; h++) {
+      const wv = p.out_w[c * H + h], yr = h * t;
+      for (let s = 0; s < t; s++) acc[s] += wv * y[yr + s];
+    }
+    for (let s = 0; s < t; s++) out[c * t + s] = fround(acc[s]) + p.out_b[c];
+  }
+  return out;
+}
+
+return { parse_meta_header, is_local, acoustic_halo_frames, duration_halo_tokens, token_halo_tokens, _front_plan, _conv_k, _silu_tanh, _residual_stack, _unit_ramp, duration_forward, acoustic_plan, acoustic_frames, NanoWeights };
+})();
+
+// ===== web/piper_front.js (Ampixa/sanoTTS) =====
+const __piper_front = (() => {
+/* Piper >= 1.5 phoneme ID post-processing for browser G2P output. */
+
+/**
+ * Build a Piper front end around an espeak G2P WASM module. Its codepoint IDs
+ * must match the supplied voice config. The frontend normalizes decomposed
+ * symbols, merges configured vowel clusters, and frames each sentence once.
+ * Clause punctuation and sentence boundaries come from espeak's Piper 1.8
+ * terminator API, so the wrapper never guesses them from the input text.
+ */
+function createPiperFrontend({ module, config }) {
+  if (!module || !config?.phoneme_id_map) throw new TypeError('module and Piper phoneme config are required');
+  const idMap = Object.fromEntries(Object.entries(config.phoneme_id_map).map(([key, ids]) => [key, ids[0]]));
+  const clusterIds = (config.vowel_clusters || []).map((parts) => parts.map((part) => part.normalize('NFD')))
+    .sort((a, b) => b.length - a.length)
+    .map((parts) => ({ ids: parts.map((part) => idMap[part]), merged: idMap[parts.join('')] }));
+  const call = module.cwrap('snt_g2p_piper18_text', 'number', ['number', 'number', 'number']);
+  const maxBytes = 32768;
+  const outPtr = module._malloc(maxBytes);
+
+  function rawIds(text) {
+    const size = module.lengthBytesUTF8(text) + 1;
+    const textPtr = module._malloc(size);
+    try {
+      module.stringToUTF8(text, textPtr, size);
+      const n = call(textPtr, outPtr, maxBytes);
+      if (n < 0) throw new Error(`espeak G2P failed (${n})`);
+      return module.UTF8ToString(outPtr, n);
+    } finally {
+      module._free(textPtr);
+    }
+  }
+
+  function postprocess(raw) {
+    const normalized = String(raw).replace(/\([^)]+\)/gu, '').normalize('NFD');
+    const tokens = Array.from(normalized, (symbol) => idMap[symbol]).filter((id) => id !== undefined);
+    const merged = [];
+    for (let i = 0; i < tokens.length;) {
+      const match = clusterIds.find((c) => c.merged !== undefined && c.ids.every((id, j) => tokens[i + j] === id));
+      if (match) {
+        merged.push(match.merged);
+        i += match.ids.length;
+      } else {
+        merged.push(tokens[i++]);
+      }
+    }
+    return merged;
+  }
+
+  function idsForSentence(ipa) { return [idMap['^'], ...postprocess(ipa), idMap['$']]; }
+
+  function sentences(text) {
+    const clean = String(text).trim();
+    if (!clean) throw new Error('text is empty');
+    return rawIds(clean).split('\n').filter(Boolean).map(idsForSentence);
+  }
+
+  return { sentences, idsForSentence, postprocess, dispose() { module._free(outPtr); } };
+}
+
+return { createPiperFrontend };
+})();
+
+// ===== web/nano_dsp.js (Ampixa/sanoTTS) =====
+const __nano_dsp = (() => {
+/*
+ * Harmonic-plus-noise ("DSP") decoder for nano voices: mel-100 -> 24 kHz audio.
+ *
+ * One-to-one JavaScript port of pypkg/sanotts/nano_dsp.py (same function names, same arithmetic order, float32
+ * rounding emulated with Math.fround wherever the Python code computes in float32, float64 elsewhere). ES module,
+ * no dependencies; runs in browsers and in Node >= 18.
+ *
+ * Layout conventions (the only intentional difference from the Python API):
+ *   - a mel input is channel-major [100, T] (Float32Array or Float64Array of 100 * T), exactly numpy's C order of
+ *     the Python [100, T] array;
+ *   - every per-frame array is frame-major: controls [n, 66], amp / th [t, 80], env [t, n_bins], white noise and
+ *     OLA spectra [count, n_bins] (Python returns env and the noise spectra as [n_bins, t]).
+ *   - complex arrays are split into { re, im } Float64Arrays.
+ *
+ * Weights: DspWeights.load_npz(bytes) parses the voice's dsp_decoder.npz directly (zip of .npy, stored or
+ * deflated; float16/float32/float64/int64 arrays). Deflated members use DecompressionStream('deflate-raw'),
+ * available in current browsers and Node >= 18; no build-time conversion is needed.
+ *
+ * stream_local drives the nano duration/acoustic front end (web/nano_front.js) into DspStream; only its
+ * prefix_ids === null form is ported (the whole-text path the Piper-front voices use, one call per sentence).
+ *
+ * render_controls / ControlStream are the synth alone, fed per-frame controls [T, 66] instead of a mel: render()
+ * is control network + render_controls(). The tiny voices (web/tiny_voice.js) predict the controls themselves.
+ */
+
+const { acoustic_frames, acoustic_halo_frames, acoustic_plan, duration_forward } = __nano_front;
+const SR = 24000, HOP = 256, N_FFT = 1024;
+const N_HARM = 80, HARM_BANDS = 40, NOISE_BANDS = 24;
+const F0_REF = 200.0, F0_SCALE = 0.5, MEL_MEAN = -4.0, MEL_STD = 4.0;
+const N_BINS = (N_FFT >> 1) + 1;
+const TABLE_LINEAR = false;
+const TABLE = 1024;
+const WHITE_CACHE_FRAMES = 4096;
+const N_MEL = 100;
+const TWO_PI = 2.0 * Math.PI;
+const fround = Math.fround;
+
+// ---------------------------------------------------------------------------------------------- npz / npy loader
+
+function halfToFloat(h) {
+  const s = h & 0x8000 ? -1 : 1, e = (h >> 10) & 0x1f, f = h & 0x3ff;
+  if (e === 0) return s * f * 2 ** -24;
+  if (e === 31) return f ? NaN : s * Infinity;
+  return s * (1 + f / 1024) * 2 ** (e - 15);
+}
+
+function parseNpy(bytes, name) {
+  const u8 = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+  if (u8.length < 10 || u8[0] !== 0x93 || String.fromCharCode(...u8.subarray(1, 6)) !== 'NUMPY') {
+    throw new Error(`nano_dsp: ${name}: not an .npy array`);
+  }
+  const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+  const major = u8[6];
+  let hlen, hstart;
+  if (major === 1) { hlen = dv.getUint16(8, true); hstart = 10; }
+  else if (major === 2 || major === 3) { hlen = dv.getUint32(8, true); hstart = 12; }
+  else throw new Error(`nano_dsp: ${name}: unsupported .npy version ${major}`);
+  const header = new TextDecoder('latin1').decode(u8.subarray(hstart, hstart + hlen));
+  const descr = /'descr':\s*'([^']+)'/.exec(header);
+  const fortran = /'fortran_order':\s*(True|False)/.exec(header);
+  const shapeM = /'shape':\s*\(([^)]*)\)/.exec(header);
+  if (!descr || !fortran || !shapeM) throw new Error(`nano_dsp: ${name}: malformed .npy header ${header}`);
+  if (fortran[1] === 'True') throw new Error(`nano_dsp: ${name}: Fortran-ordered arrays are not supported`);
+  const shape = shapeM[1].split(',').map((v) => v.trim()).filter((v) => v.length).map(Number);
+  const count = shape.reduce((a, b) => a * b, 1);
+  const off = hstart + hlen;
+  const d = descr[1];
+  const need = { '<f2': 2, '<f4': 4, '<f8': 8, '<i8': 8, '<i4': 4, '|u1': 1, '|b1': 1 }[d];
+  if (!need) throw new Error(`nano_dsp: ${name}: unsupported dtype ${d}`);
+  if (u8.length < off + count * need) throw new Error(`nano_dsp: ${name}: truncated array data`);
+  let data;
+  if (d === '<f2' || d === '<f4' || d === '<f8') {
+    data = new Float64Array(count); // weights are computed in float64 after loading, as DspWeights.load_npz
+    for (let i = 0; i < count; i++) {
+      const p = off + i * need;
+      data[i] = d === '<f2' ? halfToFloat(dv.getUint16(p, true)) : d === '<f4' ? dv.getFloat32(p, true) : dv.getFloat64(p, true);
+    }
+    return { kind: 'f', data, shape };
+  }
+  data = new Array(count);
+  for (let i = 0; i < count; i++) {
+    const p = off + i * need;
+    if (d === '<i8') {
+      const v = dv.getBigInt64(p, true);
+      if (v > BigInt(Number.MAX_SAFE_INTEGER) || v < -BigInt(Number.MAX_SAFE_INTEGER)) {
+        throw new Error(`nano_dsp: ${name}: int64 value out of the exact Number range`);
+      }
+      data[i] = Number(v);
+    } else if (d === '<i4') data[i] = dv.getInt32(p, true);
+    else data[i] = u8[p];
+  }
+  return { kind: 'i', data, shape };
+}
+
+async function inflateRaw(u8) {
+  if (typeof DecompressionStream === 'undefined') {
+    throw new Error('nano_dsp: deflated npz member but DecompressionStream is unavailable (needs Node >= 18 or a current browser)');
+  }
+  const ds = new DecompressionStream('deflate-raw');
+  const out = new Response(new Blob([u8]).stream().pipeThrough(ds));
+  return new Uint8Array(await out.arrayBuffer());
+}
+
+/** Parse an .npz (zip of .npy) into { name: { kind, data, shape } }. */
+async function parseNpz(buffer) {
+  const u8 = buffer instanceof Uint8Array ? buffer : new Uint8Array(buffer);
+  const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+  let eocd = -1;
+  for (let i = u8.length - 22; i >= Math.max(0, u8.length - 22 - 65535); i--) {
+    if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+  }
+  if (eocd < 0) throw new Error('nano_dsp: npz: end of central directory not found (not a zip file?)');
+  let entries = dv.getUint16(eocd + 10, true);
+  let cdOff = dv.getUint32(eocd + 16, true);
+  if (cdOff === 0xffffffff || entries === 0xffff) {
+    const loc = eocd - 20;
+    if (loc < 0 || dv.getUint32(loc, true) !== 0x07064b50) throw new Error('nano_dsp: npz: zip64 locator missing');
+    const z64 = Number(dv.getBigUint64(loc + 8, true));
+    if (dv.getUint32(z64, true) !== 0x06064b50) throw new Error('nano_dsp: npz: zip64 end record missing');
+    entries = Number(dv.getBigUint64(z64 + 32, true));
+    cdOff = Number(dv.getBigUint64(z64 + 48, true));
+  }
+  const out = {};
+  let p = cdOff;
+  for (let e = 0; e < entries; e++) {
+    if (dv.getUint32(p, true) !== 0x02014b50) throw new Error('nano_dsp: npz: bad central directory entry');
+    const method = dv.getUint16(p + 10, true);
+    let csize = dv.getUint32(p + 20, true), usize = dv.getUint32(p + 24, true);
+    const nlen = dv.getUint16(p + 28, true), xlen = dv.getUint16(p + 30, true), clen = dv.getUint16(p + 32, true);
+    let lho = dv.getUint32(p + 42, true);
+    const name = new TextDecoder().decode(u8.subarray(p + 46, p + 46 + nlen));
+    let x = p + 46 + nlen;
+    const xend = x + xlen;
+    while (x + 4 <= xend) {
+      const id = dv.getUint16(x, true), sz = dv.getUint16(x + 2, true);
+      if (id === 0x0001) {
+        let q = x + 4;
+        if (usize === 0xffffffff) { usize = Number(dv.getBigUint64(q, true)); q += 8; }
+        if (csize === 0xffffffff) { csize = Number(dv.getBigUint64(q, true)); q += 8; }
+        if (lho === 0xffffffff) { lho = Number(dv.getBigUint64(q, true)); q += 8; }
+      }
+      x += 4 + sz;
+    }
+    p = xend + clen;
+    if (dv.getUint32(lho, true) !== 0x04034b50) throw new Error(`nano_dsp: npz: bad local header for ${name}`);
+    const start = lho + 30 + dv.getUint16(lho + 26, true) + dv.getUint16(lho + 28, true);
+    const raw = u8.subarray(start, start + csize);
+    let body;
+    if (method === 0) body = raw;
+    else if (method === 8) body = await inflateRaw(raw);
+    else throw new Error(`nano_dsp: npz: ${name}: unsupported compression method ${method}`);
+    if (body.length !== usize) throw new Error(`nano_dsp: npz: ${name}: size ${body.length} != ${usize}`);
+    if (!name.endsWith('.npy')) continue;
+    out[name.slice(0, -4)] = parseNpy(body, name);
+  }
+  return out;
+}
+
+const BLOCK_KEYS = ['dw_w', 'dw_b', 'n_w', 'n_b', 'p1_w', 'p1_b', 'p2_w', 'p2_b', 'gamma'];
+
+class DspWeights {
+  constructor(inp_w, inp_b, in_left, in_right, blocks, norm_w, norm_b, head_w, head_b, theta, minphase = false,
+    harm_bands = HARM_BANDS, noise_bands = NOISE_BANDS, noise_fft = N_FFT, mp_noclamp = false) {
+    Object.assign(this, { inp_w, inp_b, in_left, in_right, blocks, norm_w, norm_b, head_w, head_b, theta, minphase,
+      harm_bands, noise_bands, noise_fft, mp_noclamp });
+    // derived layouts for the inner loops (pure re-indexing of the float64 weights, no arithmetic)
+    const [C, cin, k] = inp_w.shape;
+    this.C = C;
+    this._inp_wm = new Float64Array(k * cin * C); // [k * Cin, Cout], tap-major as _conv_valid's wm
+    for (let co = 0; co < C; co++) for (let ci = 0; ci < cin; ci++) for (let j = 0; j < k; j++) {
+      this._inp_wm[(j * cin + ci) * C + co] = inp_w.data[(co * cin + ci) * k + j];
+    }
+    for (const b of blocks) {
+      const c2 = b.p1_w.shape[0];
+      b._p1t = new Float64Array(C * c2); // [C, 2C] = p1_w.T
+      for (let o = 0; o < c2; o++) for (let i = 0; i < C; i++) b._p1t[i * c2 + o] = b.p1_w.data[o * C + i];
+      b._p2t = new Float64Array(c2 * C); // [2C, C] = p2_w.T
+      for (let o = 0; o < C; o++) for (let i = 0; i < c2; i++) b._p2t[i * C + o] = b.p2_w.data[o * c2 + i];
+    }
+    const nh = head_w.shape[0];
+    this._head_t = new Float64Array(C * nh); // [C, 66] = head_w.T
+    for (let o = 0; o < nh; o++) for (let i = 0; i < C; i++) this._head_t[i * nh + o] = head_w.data[o * C + i];
+  }
+
+  get left_halo() { return this.in_left + this.blocks.reduce((s, b) => s + b.left, 0); }
+
+  get lookahead() { return this.in_right + this.blocks.reduce((s, b) => s + b.right, 0); }
+
+  static async from_bytes(data) { return DspWeights.load_npz(data); }
+
+  /** bytes: ArrayBuffer / Uint8Array of dsp_decoder.npz. */
+  static async load_npz(bytes) {
+    const z = await parseNpz(bytes);
+    const need = (k) => { if (!(k in z)) throw new Error(`nano_dsp: npz lacks ${k}`); return z[k]; };
+    const f = (k) => { const a = need(k); if (a.kind !== 'f') throw new Error(`nano_dsp: ${k} is not float`); return a; };
+    const pads = need('pads').data;
+    if (pads.length < 2 || pads.length % 2) throw new Error(`nano_dsp: bad pads ${pads}`);
+    const n = (pads.length - 2) / 2;
+    const blocks = [];
+    for (let i = 0; i < n; i++) {
+      const b = {};
+      for (const k of BLOCK_KEYS) b[k] = f(`b${i}_${k}`);
+      b.left = pads[2 + 2 * i];
+      b.right = pads[3 + 2 * i];
+      blocks.push(b);
+    }
+    const bands = 'bands' in z ? z.bands.data : [HARM_BANDS, NOISE_BANDS];
+    return new DspWeights(f('inp_w'), f('inp_b'), pads[0], pads[1], blocks, f('norm_w'), f('norm_b'), f('head_w'),
+      f('head_b'), f('theta'), 'minphase' in z ? Boolean(z.minphase.data[0]) : false, bands[0], bands[1],
+      'noise_fft' in z ? z.noise_fft.data[0] : N_FFT, 'mp_noclamp' in z ? Boolean(z.mp_noclamp.data[0]) : false);
+  }
+}
+
+/** Fetch and parse a voice's dsp_decoder.npz (browser or Node fetch). */
+async function loadDspWeights(url) {
+  const r = await fetch(url);
+  if (!r.ok) throw new Error(`nano_dsp: fetching ${url} failed: HTTP ${r.status}`);
+  return DspWeights.load_npz(new Uint8Array(await r.arrayBuffer()));
+}
+
+// --------------------------------------------------------------------------------------------------- math helpers
+
+function _mel_centres(n, fmax = SR / 2) {
+  const mmax = 2595.0 * Math.log10(1.0 + fmax / 700.0);
+  const out = new Float64Array(n);
+  const div = n - 1;
+  const step = div > 0 ? mmax / div : 0; // np.linspace: arange * step + start, last element set to stop
+  for (let i = 0; i < n; i++) {
+    const m = div > 0 ? (i === n - 1 ? mmax : i * step + 0.0) : 0.0;
+    out[i] = 700.0 * (10.0 ** (m / 2595.0) - 1.0);
+  }
+  return out;
+}
+
+/** One-hot specialisation of _interp_bands: weights of the two bands framing freq ({lo, wlo, whi}). */
+function interpPos(freq, centres) {
+  const n = centres.length;
+  const melC = 2595.0 * Math.log10(1.0 + centres[n - 1] / 700.0);
+  const melF = 2595.0 * Math.log10(1.0 + Math.max(freq, 0.0) / 700.0);
+  const pos = Math.min(Math.max(melF / melC * (n - 1), 0.0), n - 1);
+  const lo = Math.min(Math.floor(pos), n - 2);
+  return { lo, a: pos - lo };
+}
+
+/** logEnv [rows, B] (Float64Array), freqs [rows, K] -> [rows, K], linear in mel (dspdec.interp_bands). */
+function _interp_bands(logEnv, freqs, centres, rows) {
+  const B = centres.length, K = freqs.length / rows, out = new Float64Array(rows * K);
+  for (let r = 0; r < rows; r++) for (let k = 0; k < K; k++) {
+    const { lo, a } = interpPos(freqs[r * K + k], centres);
+    out[r * K + k] = logEnv[r * B + lo] * (1.0 - a) + logEnv[r * B + lo + 1] * a;
+  }
+  return out;
+}
+
+/** erf to ~1e-15 (positive series erf(x) = 2/sqrt(pi) e^{-x^2} sum 2^n x^{2n+1} / (2n+1)!!): builds _ERF_VAL. */
+function erfSeries(x) {
+  const ax = Math.abs(x);
+  if (ax === 0) return 0 * x;
+  if (ax > 6.5) return x > 0 ? 1.0 : -1.0;
+  const x2 = ax * ax;
+  let term = ax, sum = ax;
+  for (let n = 1; n < 400; n++) {
+    term *= (2 * x2) / (2 * n + 1);
+    sum += term;
+    if (term < sum * 1e-17) break;
+  }
+  const v = Math.min(1.0, (2 / Math.sqrt(Math.PI)) * Math.exp(-x2) * sum);
+  return x < 0 ? -v : v;
+}
+
+const _ERF_H = 1e-4;
+let _ERF_VAL = null;
+function erfTable() {
+  if (_ERF_VAL === null) {
+    _ERF_VAL = new Float64Array(120002); // erf(k * 1e-4), k in [-60000, 60002)
+    for (let i = 0; i < 120002; i++) _ERF_VAL[i] = erfSeries((i - 60000) * _ERF_H);
+  }
+  return _ERF_VAL;
+}
+
+const INV_SQRT2 = 1.0 / Math.sqrt(2.0), INV_ERF_H = 1.0 / _ERF_H;
+
+/** Exact-erf GELU via the same uniform erf table as Python, in place on a Float64Array. */
+function _gelu(x) {
+  const E = erfTable();
+  for (let k = 0; k < x.length; k++) {
+    const v = x[k];
+    const u = Math.min(Math.max(v * INV_SQRT2, -6.0), 6.0) * INV_ERF_H + 60000.0;
+    const i = Math.trunc(u), f = u - i;
+    x[k] = 0.5 * v * (1.0 + E[i] * (1.0 - f) + E[i + 1] * f);
+  }
+  return x;
+}
+
+/** numpy's pairwise sum of a contiguous run (8 accumulators below 128 elements). */
+function pairwiseSum(a, off, n) {
+  if (n < 8) {
+    let res = 0.0;
+    for (let i = 0; i < n; i++) res += a[off + i];
+    return res;
+  }
+  if (n <= 128) {
+    const r = [a[off], a[off + 1], a[off + 2], a[off + 3], a[off + 4], a[off + 5], a[off + 6], a[off + 7]];
+    let i;
+    for (i = 8; i < n - (n % 8); i += 8) for (let k = 0; k < 8; k++) r[k] += a[off + i + k];
+    let res = ((r[0] + r[1]) + (r[2] + r[3])) + ((r[4] + r[5]) + (r[6] + r[7]));
+    for (; i < n; i++) res += a[off + i];
+    return res;
+  }
+  let n2 = n >> 1;
+  n2 -= n2 % 8;
+  return pairwiseSum(a, off, n2) + pairwiseSum(a, off + n2, n - n2);
+}
+
+/** x [T, C] row-major -> new [T, C]. */
+function _layernorm(x, T, C, w, b, eps = 1e-5) {
+  const out = new Float64Array(T * C), d = new Float64Array(C);
+  for (let t = 0; t < T; t++) {
+    const o = t * C;
+    const mu = pairwiseSum(x, o, C) / C;
+    for (let c = 0; c < C; c++) { const v = x[o + c] - mu; d[c] = v * v; }
+    const s = Math.sqrt(pairwiseSum(d, 0, C) / C + eps);
+    for (let c = 0; c < C; c++) out[o + c] = (x[o + c] - mu) / s * w[c] + b[c];
+  }
+  return out;
+}
+
+// splitmix64 on (hi, lo) uint32 halves, wrapping 64-bit arithmetic with exact 32-bit pieces.
+let SM_HI = 0, SM_LO = 0;
+
+function mulHi32(a, b) { // high 32 bits of the unsigned 64-bit product of two uint32
+  const a0 = a & 0xffff, a1 = a >>> 16, b0 = b & 0xffff, b1 = b >>> 16;
+  const p00 = a0 * b0, p01 = a0 * b1, p10 = a1 * b0, p11 = a1 * b1;
+  const mid = (p00 >>> 16) + (p01 & 0xffff) + (p10 & 0xffff);
+  return (p11 + (p01 >>> 16) + (p10 >>> 16) + (mid >>> 16)) >>> 0;
+}
+
+function mul64(ah, al, bh, bl) {
+  SM_HI = (mulHi32(al, bl) + Math.imul(ah, bl) + Math.imul(al, bh)) >>> 0;
+  SM_LO = Math.imul(al, bl) >>> 0;
+}
+
+function splitmix64HL(hi, lo) { // result in SM_HI, SM_LO
+  let l = (lo + 0x7f4a7c15) >>> 0; // + 0x9E3779B97F4A7C15
+  let h = (hi + 0x9e3779b9 + (l < (lo >>> 0) ? 1 : 0)) >>> 0;
+  // z ^= z >> 30; z *= 0xBF58476D1CE4E5B9
+  l = (l ^ ((l >>> 30) | (h << 2))) >>> 0; h = (h ^ (h >>> 30)) >>> 0;
+  mul64(h, l, 0xbf58476d, 0x1ce4e5b9); h = SM_HI; l = SM_LO;
+  // z ^= z >> 27; z *= 0x94D049BB133111EB
+  l = (l ^ ((l >>> 27) | (h << 5))) >>> 0; h = (h ^ (h >>> 27)) >>> 0;
+  mul64(h, l, 0x94d049bb, 0x133111eb); h = SM_HI; l = SM_LO;
+  // z ^= z >> 31
+  SM_LO = (l ^ ((l >>> 31) | (h << 1))) >>> 0;
+  SM_HI = (h ^ (h >>> 31)) >>> 0;
+}
+
+/** splitmix64 finaliser of a uint64 given as BigInt (reference / tests); returns BigInt. */
+function _splitmix64(x) {
+  const v = BigInt.asUintN(64, BigInt(x));
+  splitmix64HL(Number(v >> 32n), Number(v & 0xffffffffn));
+  return (BigInt(SM_HI) << 32n) | BigInt(SM_LO);
+}
+
+/** x [t_in, Cin] row-major, conv weights -> [t_in - k + 1, Cout] (cross-correlation, as torch). */
+function _conv_valid(x, tIn, cin, wm, cout, k, b) { // dense: wm is [k * Cin, Cout] tap-major
+  const t = tIn - k + 1, out = new Float64Array(t * cout);
+  for (let q = 0; q < t; q++) {
+    const o = q * cout;
+    for (let j = 0; j < k; j++) for (let ci = 0; ci < cin; ci++) {
+      const xv = x[(q + j) * cin + ci];
+      if (xv === 0) continue;
+      const r = (j * cin + ci) * cout;
+      for (let co = 0; co < cout; co++) out[o + co] += xv * wm[r + co];
+    }
+    for (let co = 0; co < cout; co++) out[o + co] += b[co];
+  }
+  return out;
+}
+
+function convDepthwise(x, tIn, C, w /* [C,1,k] */, k, b) {
+  const t = tIn - k + 1, out = new Float64Array(t * C);
+  for (let j = 0; j < k; j++) for (let q = 0; q < t; q++) {
+    const o = q * C, xi = (q + j) * C;
+    for (let c = 0; c < C; c++) out[o + c] += x[xi + c] * w[c * k + j];
+  }
+  for (let q = 0; q < t; q++) for (let c = 0; c < C; c++) out[q * C + c] += b[c];
+  return out;
+}
+
+/** Replicate-pad rows only at true utterance edges. Returns { x, n }. */
+function _pad_edges(x, n, C, left, right, atStart, atEnd) {
+  const l = atStart && left ? left : 0, r = atEnd && right ? right : 0;
+  if (!l && !r) return { x, n };
+  const m = n + l + r, out = new Float64Array(m * C);
+  for (let i = 0; i < m; i++) {
+    const s = Math.min(Math.max(i - l, 0), n - 1);
+    out.set(x.subarray(s * C, s * C + C), i * C);
+  }
+  return { x: out, n: m };
+}
+
+/** Frame-major raw mel window [n, 100] -> head outputs { data [n', 66], rows: n' }. */
+function controlsFrameMajor(w, melFm, n, atStart, atEnd) {
+  let x = new Float64Array(n * N_MEL);
+  for (let i = 0; i < x.length; i++) x[i] = (melFm[i] - MEL_MEAN) / MEL_STD;
+  const C = w.C;
+  let p = _pad_edges(x, n, N_MEL, w.in_left, w.in_right, atStart, atEnd);
+  const k0 = w.inp_w.shape[2];
+  x = _conv_valid(p.x, p.n, N_MEL, w._inp_wm, C, k0, w.inp_b.data);
+  let t = p.n - k0 + 1;
+  for (const b of w.blocks) {
+    const k = b.dw_w.shape[2];
+    const xp = _pad_edges(x, t, C, b.left, b.right, atStart, atEnd);
+    let y = convDepthwise(xp.x, xp.n, C, b.dw_w.data, k, b.dw_b.data);
+    const ty = xp.n - k + 1;
+    const lo = atStart ? 0 : b.left; // the residual input is the centre part of x aligned with y
+    y = _layernorm(y, ty, C, b.n_w.data, b.n_b.data);
+    const c2 = b.p1_b.data.length;
+    const hdn = new Float64Array(ty * c2);
+    for (let q = 0; q < ty; q++) {
+      const o = q * c2;
+      for (let i = 0; i < C; i++) {
+        const v = y[q * C + i], r = i * c2;
+        for (let j = 0; j < c2; j++) hdn[o + j] += v * b._p1t[r + j];
+      }
+      for (let j = 0; j < c2; j++) hdn[o + j] += b.p1_b.data[j];
+    }
+    _gelu(hdn);
+    const nx = new Float64Array(ty * C), z = new Float64Array(C);
+    for (let q = 0; q < ty; q++) {
+      z.fill(0);
+      for (let i = 0; i < c2; i++) {
+        const v = hdn[q * c2 + i], r = i * C;
+        for (let c = 0; c < C; c++) z[c] += v * b._p2t[r + c];
+      }
+      const ro = (q + lo) * C;
+      for (let c = 0; c < C; c++) nx[q * C + c] = x[ro + c] + b.gamma.data[c] * (z[c] + b.p2_b.data[c]);
+    }
+    x = nx; t = ty;
+  }
+  const ln = _layernorm(x, t, C, w.norm_w.data, w.norm_b.data);
+  const nh = w.head_b.data.length, out = new Float64Array(t * nh);
+  for (let q = 0; q < t; q++) {
+    const o = q * nh;
+    for (let i = 0; i < C; i++) {
+      const v = ln[q * C + i], r = i * nh;
+      for (let j = 0; j < nh; j++) out[o + j] += v * w._head_t[r + j];
+    }
+    for (let j = 0; j < nh; j++) out[o + j] += w.head_b.data[j];
+  }
+  return { data: out, rows: t };
+}
+
+/** mel_win channel-major [100, n] -> head outputs { data [n', 66], rows } (Python's controls()). */
+function controls(w, melWin, atStart, atEnd) {
+  const n = melWin.length / N_MEL;
+  if (!Number.isInteger(n)) throw new Error('nano_dsp.controls: mel length is not a multiple of 100');
+  const fm = new Float64Array(n * N_MEL);
+  for (let c = 0; c < N_MEL; c++) for (let i = 0; i < n; i++) fm[i * N_MEL + c] = melWin[c * n + i];
+  return controlsFrameMajor(w, fm, n, atStart, atEnd);
+}
+
+// ------------------------------------------------------------------------------------------------------------ FFT
+
+const _FFT_PLANS = new Map();
+
+/** Real FFT plan of even size n (n / 2 a power of two): complex FFT of n / 2 plus the split step. */
+function fftPlan(n) {
+  let p = _FFT_PLANS.get(n);
+  if (p) return p;
+  const h = n >> 1;
+  if (h & (h - 1)) throw new Error(`nano_dsp: FFT size ${n} is not a power of two`);
+  const rev = new Uint32Array(h);
+  let bits = 0;
+  while ((1 << bits) < h) bits++;
+  for (let i = 0; i < h; i++) {
+    let r = 0;
+    for (let b = 0; b < bits; b++) r |= ((i >> b) & 1) << (bits - 1 - b);
+    rev[i] = r;
+  }
+  const cosH = new Float64Array(h >> 1 || 1), sinH = new Float64Array(h >> 1 || 1); // e^{-2 pi i k / h}
+  for (let k = 0; k < (h >> 1); k++) { cosH[k] = Math.cos(TWO_PI * k / h); sinH[k] = Math.sin(TWO_PI * k / h); }
+  const cosN = new Float64Array(h + 1), sinN = new Float64Array(h + 1); // e^{-2 pi i k / n}
+  for (let k = 0; k <= h; k++) { cosN[k] = Math.cos(TWO_PI * k / n); sinN[k] = Math.sin(TWO_PI * k / n); }
+  p = { n, h, rev, cosH, sinH, cosN, sinN, zr: new Float64Array(h), zi: new Float64Array(h) };
+  _FFT_PLANS.set(n, p);
+  return p;
+}
+
+/** In-place complex FFT of size p.h; sign -1 forward, +1 inverse (unnormalised). */
+function cfft(p, re, im, sign) {
+  const h = p.h, rev = p.rev;
+  for (let i = 0; i < h; i++) {
+    const j = rev[i];
+    if (j > i) {
+      let t = re[i]; re[i] = re[j]; re[j] = t;
+      t = im[i]; im[i] = im[j]; im[j] = t;
+    }
+  }
+  for (let size = 2; size <= h; size <<= 1) {
+    const half = size >> 1, step = h / size;
+    for (let s = 0; s < h; s += size) {
+      for (let k = 0; k < half; k++) {
+        const wr = p.cosH[k * step], wi = sign * p.sinH[k * step]; // e^{sign 2 pi i k / size}
+        const a = s + k, b = a + half;
+        const xr = re[b] * wr - im[b] * wi, xi = re[b] * wi + im[b] * wr;
+        re[b] = re[a] - xr; im[b] = im[a] - xi;
+        re[a] += xr; im[a] += xi;
+      }
+    }
+  }
+}
+
+/** numpy.fft.irfft(X, n): X given as re/im (n/2 + 1 bins from offset off with stride), imag of DC/Nyquist ignored. */
+function irfftInto(n, Xr, Xi, off, stride, out, outOff) {
+  const p = fftPlan(n), h = p.h, zr = p.zr, zi = p.zi;
+  for (let k = 0; k < h; k++) {
+    const ar = Xr[off + k * stride], ai = k === 0 ? 0 : Xi[off + k * stride];
+    const br = Xr[off + (h - k) * stride], bi = k === 0 ? 0 : -Xi[off + (h - k) * stride]; // conj(X[h - k])
+    const er = ar + br, ei = ai + bi; // even part (x2)
+    const dr = ar - br, di = ai - bi; // odd part (x2) before the twiddle e^{+2 pi i k / n}
+    const c = p.cosN[k], s = p.sinN[k];
+    const or_ = dr * c - di * s, oi = dr * s + di * c;
+    zr[k] = er - oi; // Z = E + i O
+    zi[k] = ei + or_;
+  }
+  cfft(p, zr, zi, 1);
+  const sc = 1.0 / n;
+  for (let k = 0; k < h; k++) { out[outOff + 2 * k] = zr[k] * sc; out[outOff + 2 * k + 1] = zi[k] * sc; }
+}
+
+/** numpy.fft.rfft(x, n) -> { re, im } of n/2 + 1 bins. */
+function rfft(n, x, xOff) {
+  const p = fftPlan(n), h = p.h, zr = new Float64Array(h), zi = new Float64Array(h);
+  for (let k = 0; k < h; k++) { zr[k] = x[xOff + 2 * k]; zi[k] = x[xOff + 2 * k + 1]; }
+  cfft(p, zr, zi, -1);
+  const re = new Float64Array(h + 1), im = new Float64Array(h + 1);
+  for (let k = 0; k <= h; k++) {
+    const a = k % h, b = (h - k) % h;
+    const er = 0.5 * (zr[a] + zr[b]), ei = 0.5 * (zi[a] - zi[b]);   // (Z[k] + conj Z[h-k]) / 2
+    const or_ = 0.5 * (zi[a] + zi[b]), oi = -0.5 * (zr[a] - zr[b]); // (Z[k] - conj Z[h-k]) / 2i
+    const c = p.cosN[k], s = -p.sinN[k];
+    re[k] = er + (or_ * c - oi * s);
+    im[k] = ei + (or_ * s + oi * c);
+  }
+  return { re, im };
+}
+
+// ------------------------------------------------------------------------------------------- matrices (cached)
+
+const _CACHE = new Map();
+
+/** [bands, n_fft/2+1] Float64Array: linear map from a band log-envelope to its value at the bin frequencies. */
+function _band_interp_matrix(bands, n_fft = N_FFT) {
+  const key = `bim:${bands}:${n_fft}`;
+  if (!_CACHE.has(key)) {
+    const nb = (n_fft >> 1) + 1, centres = _mel_centres(bands), m = new Float64Array(bands * nb);
+    for (let k = 0; k < nb; k++) {
+      const { lo, a } = interpPos(k * SR / n_fft, centres);
+      m[lo * nb + k] += 1.0 - a; // one-hot rows: v_lo * (1 - a) + v_hi * a
+      m[(lo + 1) * nb + k] += a;
+    }
+    _CACHE.set(key, m);
+  }
+  return _CACHE.get(key);
+}
+
+/** log_amp rows [t, 513] -> minimum-phase phase [t, 513] (dspdec.minimum_phase), float64. */
+function _minimum_phase(logAmp, rows) {
+  const nb = N_BINS, out = new Float64Array(rows * nb), c = new Float64Array(N_FFT);
+  const zeros = new Float64Array(nb); // real input: no imaginary part
+  for (let r = 0; r < rows; r++) {
+    irfftInto(N_FFT, logAmp.subarray(r * nb, (r + 1) * nb), zeros, 0, 1, c, 0);
+    for (let i = N_FFT / 2 + 1; i < N_FFT; i++) c[i] = 0.0;
+    for (let i = 1; i < N_FFT / 2; i++) c[i] *= 2.0;
+    const { im } = rfft(N_FFT, c, 0);
+    out.set(im, r * nb);
+  }
+  return out;
+}
+
+function _minphase_matrix(bands = HARM_BANDS) {
+  const key = `mpm:${bands}`;
+  if (!_CACHE.has(key)) {
+    _CACHE.set(key, _minimum_phase(_band_interp_matrix(bands), bands));
+  }
+  return _CACHE.get(key);
+}
+
+function _noise_interp_matrix(bands = NOISE_BANDS, n_fft = N_FFT) { return _band_interp_matrix(bands, n_fft); }
+
+function toF32(a) { const o = new Float32Array(a.length); o.set(a); return o; } // numpy astype(float32): RNE
+
+// ---------------------------------------------------------------------------------------------------------- synth
+
+class _Synth {
+  constructor(w, seed) {
+    this.w = w; this.seed = seed;
+    this.hb = w.harm_bands; this.nb = w.noise_bands;
+    this.nfft = w.noise_fft;
+    this.n_nb = (this.nfft >> 1) + 1;
+    this.nim = _noise_interp_matrix(this.nb, this.nfft);
+    this.nim32 = toF32(this.nim);
+    if (w.minphase) {
+      this.him = _band_interp_matrix(this.hb);
+      this.mpm = _minphase_matrix(this.hb);
+      this.mpm32 = toF32(this.mpm);
+      this.him32 = toF32(this.him);
+    }
+    this.theta32 = toF32(w.theta.data);
+    this._mel_scale = (2595.0 / Math.log(10.0)) / (2595.0 * Math.log10(1.0 + (SR / 2) / 700.0)) * (this.hb - 1);
+    const s = BigInt.asUintN(64, BigInt(seed));
+    mul64(Number(s >> 32n), Number(s & 0xffffffffn), 0x9e3779b9, 0x7f4a7c15); // seed * 0x9E3779B97F4A7C15
+    this._sk_hi = SM_HI; this._sk_lo = SM_LO;
+  }
+
+  /** h { data [t, 66], rows } -> { f0 [t], amp [t, 80], env [t, n_nb] (Float32Array), th [t, 80] }. */
+  frame_params(h) {
+    const t = h.rows, nh = h.data.length / Math.max(t, 1), hb = this.hb, nbd = this.nb, nnb = this.n_nb;
+    const hd = h.data;
+    const f0 = new Float64Array(t), amp = new Float64Array(t * N_HARM), th = new Float64Array(t * N_HARM);
+    const env = new Float32Array(t * nnb);
+    const bands = new Float32Array(hb), nbands = new Float32Array(nbd);
+    let usePhaseMatrix = false, ph = null;
+    if (this.w.minphase) {
+      let bmax = -Infinity;
+      for (let r = 0; r < t; r++) for (let b = 0; b < hb; b++) bmax = Math.max(bmax, fround(hd[r * nh + 2 + b]));
+      usePhaseMatrix = this.w.mp_noclamp || bmax < 4.0;
+      if (!usePhaseMatrix) {
+        // the clamp at 4 is active: exact FFT path on min(bands @ him32, 4), float32 like Python
+        const la = new Float64Array(t * N_BINS);
+        for (let r = 0; r < t; r++) for (let k = 0; k < N_BINS; k++) {
+          let s = 0.0;
+          for (let b = 0; b < hb; b++) s += fround(hd[r * nh + 2 + b]) * this.him32[b * N_BINS + k];
+          la[r * N_BINS + k] = Math.min(fround(s), 4.0);
+        }
+        ph = toF32(_minimum_phase(la, t));
+      }
+    }
+    const fadeScale = 1.0 / (0.05 * SR / 2), fadeTop = 0.95 * SR / 2, binScale = N_FFT / SR;
+    for (let r = 0; r < t; r++) {
+      const o = r * nh;
+      const fr = F0_REF * Math.exp(F0_SCALE * hd[o]);
+      f0[r] = fr;
+      const voiced = fround(1.0 / (1.0 + Math.exp(-hd[o + 1])));
+      for (let b = 0; b < hb; b++) bands[b] = hd[o + 2 + b];
+      for (let b = 0; b < nbd; b++) nbands[b] = hd[o + 2 + hb + b];
+      // noise envelope: exp(min(nbands @ nim32, 4)) in float32
+      for (let k = 0; k < nnb; k++) {
+        let s = 0.0;
+        for (let b = 0; b < nbd; b++) s += nbands[b] * this.nim32[b * nnb + k];
+        env[r * nnb + k] = Math.exp(Math.min(fround(s), 4.0));
+      }
+      for (let k = 0; k < N_HARM; k++) {
+        const kf = fr * (k + 1);
+        const pos = fround(Math.min(Math.max(Math.log1p(kf * (1.0 / 700.0)) * this._mel_scale, 0.0), hb - 1));
+        const lo = Math.min(Math.trunc(pos), hb - 2);
+        const a = pos - lo;
+        const vlo = bands[lo];
+        const la = vlo + fround(bands[lo + 1] - vlo) * a;
+        const fade = fround(Math.min(Math.max((fadeTop - kf) * fadeScale, 0.0), 1.0));
+        amp[r * N_HARM + k] = Math.exp(Math.min(la, 4.0)) * fround(fade * voiced);
+        if (this.w.minphase) {
+          const p2 = fround(Math.min(Math.max(kf * binScale, 0.0), N_BINS - 1));
+          const l2 = Math.min(Math.trunc(p2), N_BINS - 2);
+          const a2 = p2 - l2;
+          let g, g1;
+          if (usePhaseMatrix) { // ph = bands @ mpm32 (float32), needed at two bins only
+            let s0 = 0.0, s1 = 0.0;
+            for (let b = 0; b < hb; b++) {
+              s0 += bands[b] * this.mpm32[b * N_BINS + l2];
+              s1 += bands[b] * this.mpm32[b * N_BINS + l2 + 1];
+            }
+            g = fround(s0); g1 = fround(s1);
+          } else { g = ph[r * N_BINS + l2]; g1 = ph[r * N_BINS + l2 + 1]; }
+          th[r * N_HARM + k] = g + fround(g1 - g) * a2 + this.theta32[k];
+        } else th[r * N_HARM + k] = this.theta32[k];
+      }
+    }
+    return { f0, amp, env, th };
+  }
+
+  _fade(kf) { return fround(Math.min(Math.max((0.95 * SR / 2 - kf) * (1.0 / (0.05 * SR / 2)), 0.0), 1.0)); }
+
+  /** White spectra of frames [lo, hi): { re, im } frame-major [(hi - lo), n_nb]; complex64-rounded below 4096. */
+  white(lo, hi) {
+    const raw = this._white(lo, hi), nnb = this.n_nb;
+    const top = Math.min(hi, WHITE_CACHE_FRAMES);
+    for (let f = lo; f < top; f++) {
+      const o = (f - lo) * nnb;
+      for (let j = 0; j < nnb; j++) { raw.re[o + j] = fround(raw.re[o + j]); raw.im[o + j] = fround(raw.im[o + j]); }
+    }
+    return raw;
+  }
+
+  /** Counter-based standard-normal complex spectrum: Box-Muller of two splitmix64 hashes of (seed, f, j). */
+  _white(lo, hi) {
+    const nnb = this.n_nb, n = Math.max(0, hi - lo);
+    const re = new Float64Array(n * nnb), im = new Float64Array(n * nnb);
+    const S = 1.0 / 9007199254740992.0, twoPi = 2.0 * Math.PI;
+    for (let f = lo; f < hi; f++) {
+      if (f >= 2 ** 32) throw new Error('nano_dsp: frame index beyond 2^32');
+      const fh = (f >>> 12) >>> 0, fl = (f << 20) >>> 0; // f << 20 as uint64
+      const kh0 = (this._sk_hi ^ fh) >>> 0, kl0 = (this._sk_lo ^ fl) >>> 0;
+      const o = (f - lo) * nnb;
+      for (let j = 0; j < nnb; j++) {
+        const kh = kh0, kl = (kl0 ^ j) >>> 0;
+        splitmix64HL(kh, kl);
+        const u1 = (SM_HI >>> 11) * 4294967296 + (((SM_LO >>> 11) | (SM_HI << 21)) >>> 0);
+        splitmix64HL((kh ^ 0xd1b54a32) >>> 0, (kl ^ 0xd192ed03) >>> 0);
+        const u2 = (SM_HI >>> 11) * 4294967296 + (((SM_LO >>> 11) | (SM_HI << 21)) >>> 0);
+        const r = Math.sqrt(-2.0 * Math.log1p(-(u1 * S)));
+        const ang = twoPi * (u2 * S);
+        re[o + j] = r * Math.cos(ang);
+        im[o + j] = r * Math.sin(ang);
+      }
+    }
+    return { re, im };
+  }
+
+  /** One period of each frame's harmonic waveform, TABLE points + wrap: Float32Array [t, TABLE + 3]. */
+  tables(amp, th, t) {
+    const W = TABLE + 3, out = new Float32Array(t * W), H = (TABLE >> 1) + 1;
+    const sr = new Float64Array(H), si = new Float64Array(H), tab = new Float64Array(TABLE);
+    for (let r = 0; r < t; r++) {
+      sr.fill(0); si.fill(0);
+      for (let k = 0; k < N_HARM; k++) {
+        const A = (TABLE / 2) * amp[r * N_HARM + k];
+        if (this.w.minphase) { // th is float64
+          const x = th[r * N_HARM + k] - Math.PI / 2;
+          sr[k + 1] = A * Math.cos(x);
+          si[k + 1] = A * Math.sin(x);
+        } else { // th is the float32 theta: numpy evaluates exp(1j * (th - pi / 2)) in complex64
+          const x = fround(th[r * N_HARM + k] - Math.PI / 2);
+          sr[k + 1] = A * fround(Math.cos(x));
+          si[k + 1] = A * fround(Math.sin(x));
+        }
+      }
+      irfftInto(TABLE, sr, si, 0, 1, tab, 0);
+      const o = r * W;
+      out[o] = tab[TABLE - 1];
+      out.set(tab, o + 1);
+      out[o + TABLE + 1] = tab[0];
+      out[o + TABLE + 2] = tab[1];
+    }
+    return out;
+  }
+}
+
+// ------------------------------------------------------------------------------------------------------------ OLA
+
+/** Streaming iSTFT (centre padding, periodic Hann, normalised by the summed squared window), as Python _OLA. */
+class _OLA {
+  constructor(n_fft = N_FFT) {
+    if (n_fft % HOP) throw new Error(`n_fft ${n_fft} must be a multiple of the hop ${HOP}`);
+    this.n_fft = n_fft; this.m = n_fft / HOP;
+    const M = n_fft + 1; // np.hanning(n_fft + 1)[:n_fft]
+    this.win = new Float64Array(n_fft);
+    for (let i = 0; i < n_fft; i++) this.win[i] = 0.5 + 0.5 * Math.cos(Math.PI * (1 - M + 2 * i) / (M - 1));
+    this.wsq = new Float64Array(n_fft);
+    for (let i = 0; i < n_fft; i++) this.wsq[i] = this.win[i] * this.win[i];
+    this.out = new Float64Array(0); // blocks [base, base + len) of the padded signal, flattened
+    this.norm = new Float64Array(0);
+    this.base = 0; this.added = 0; this.emitted = n_fft / 2; this.total = null;
+    this._td = new Float64Array(n_fft);
+  }
+
+  set_total(frames) { this.total = frames; }
+
+  /** spec { re, im } frame-major [count, n_fft/2 + 1] -> newly final samples (Float64Array). */
+  push(spec, count) {
+    const n = this.n_fft, m = this.m, nb = (n >> 1) + 1;
+    const need = this.added + count + m - 1 - this.base;
+    if (need * HOP > this.out.length) {
+      const o2 = new Float64Array(need * HOP), n2 = new Float64Array(need * HOP);
+      o2.set(this.out); n2.set(this.norm);
+      this.out = o2; this.norm = n2;
+    }
+    const td = new Float64Array(count * n);
+    for (let c = 0; c < count; c++) {
+      irfftInto(n, spec.re, spec.im, c * nb, 1, td, c * n);
+      for (let i = 0; i < n; i++) td[c * n + i] *= this.win[i];
+    }
+    const j0 = this.added - this.base;
+    for (let q = 0; q < m; q++) {
+      for (let c = 0; c < count; c++) {
+        const ob = (j0 + q + c) * HOP, src = c * n + q * HOP, ws = q * HOP;
+        for (let i = 0; i < HOP; i++) { this.out[ob + i] += td[src + i]; this.norm[ob + i] += this.wsq[ws + i]; }
+      }
+    }
+    this.added += count;
+    const pad = n >> 1;
+    let hi;
+    if (this.total !== null && this.added === this.total) hi = (this.total - 1) * HOP + n - pad;
+    else hi = this.added * HOP;
+    const lo = this.emitted;
+    if (hi <= lo) return new Float64Array(0);
+    const b0 = this.base * HOP;
+    const o = this.out.slice(lo - b0, hi - b0);
+    for (let i = 0; i < o.length; i++) {
+      const nm = this.norm[lo - b0 + i];
+      if (nm > 1e-11) o[i] /= nm;
+    }
+    this.emitted = hi;
+    const keep = Math.floor(hi / HOP), drop = keep - this.base;
+    if (drop > 0) {
+      this.out = this.out.slice(drop * HOP);
+      this.norm = this.norm.slice(drop * HOP);
+      this.base = keep;
+    }
+    return o;
+  }
+}
+
+// ------------------------------------------------------------------------------------------- harmonic synthesis
+
+/** tab [t, TABLE + 3] Float32Array; per-sample frame lo/hi, crossfade a, wrapped phase -> harmonic samples. */
+function _harm_from_tables(tab, lo, hi, a, phase) {
+  const W = TABLE + 3, n = phase.length, out = new Float64Array(n), sc = TABLE / (2.0 * Math.PI);
+  for (let s = 0; s < n; s++) {
+    const x = phase[s] * sc;
+    const i = Math.min(Math.trunc(x), TABLE - 1);
+    const f = fround(x - i), as = fround(a[s]);
+    if (TABLE_LINEAR) {
+      const tl = lo[s] * W + i + 1, th = hi[s] * W + i + 1;
+      const vl = fround(tab[tl] + fround(fround(tab[tl + 1] - tab[tl]) * f));
+      const vh = fround(tab[th] + fround(fround(tab[th + 1] - tab[th]) * f));
+      out[s] = fround(vl + fround(fround(vh - vl) * as));
+      continue;
+    }
+    const cl = cubic32(tab, lo[s] * W + i, f), ch = cubic32(tab, hi[s] * W + i, f);
+    out[s] = fround(cl + fround(fround(ch - cl) * as));
+  }
+  return out;
+}
+
+function cubic32(tab, o, f) { // Catmull-Rom, every operation rounded to float32 like the numpy float32 arrays
+  const p0 = tab[o], p1 = tab[o + 1], p2 = tab[o + 2], p3 = tab[o + 3];
+  const i3 = fround(fround(fround(3.0 * fround(p1 - p2)) + p3) - p0);
+  const i2 = fround(fround(fround(fround(fround(2.0 * p0) - fround(5.0 * p1)) + fround(4.0 * p2)) - p3) + fround(f * i3));
+  const i1 = fround(fround(p2 - p0) + fround(f * i2));
+  return fround(p1 + fround(fround(0.5 * f) * i1));
+}
+
+/** Per-sample interpolation indices for samples [n0, n1) over t frames (shared by render and DspStream). */
+function sampleGrid(n0, n1, t) {
+  const n = n1 - n0, lo = new Int32Array(n), hi = new Int32Array(n), a = new Float64Array(n);
+  for (let s = 0; s < n; s++) {
+    const pos = (n0 + s) / HOP;
+    const l = Math.min(Math.floor(pos), t - 1);
+    lo[s] = l; hi[s] = Math.min(l + 1, t - 1);
+    a[s] = Math.min(Math.max(pos - l, 0.0), 1.0);
+  }
+  return { lo, hi, a };
+}
+
+/** Whole-utterance render: mel channel-major [100, T] -> Float32Array of (T - 1) * 256 samples. */
+function render(w, mel, seed = 7) {
+  const t = mel.length / N_MEL;
+  if (!Number.isInteger(t) || t < 2) throw new Error('nano_dsp.render: need a [100, T] mel with T >= 2');
+  return render_controls(w, controls(w, mel, true, true), seed);
+}
+
+/** Controls as { data, rows } (frame-major [rows, n_ctl]); a bare Float32/Float64Array is taken as [length / n_ctl, n_ctl]. */
+function asControls(h, nCtl, what) {
+  const c = h && h.data !== undefined ? h : { data: h, rows: h && h.length / nCtl };
+  if (!(c.data instanceof Float64Array || c.data instanceof Float32Array)) {
+    throw new Error(`${what}: controls must be a Float64Array or Float32Array (or { data, rows } of one)`);
+  }
+  if (!Number.isInteger(c.rows) || c.rows < 0 || c.data.length !== c.rows * nCtl) {
+    throw new Error(`${what}: need controls [rows, ${nCtl}], got ${c.data.length} values for ${c.rows} rows`);
+  }
+  return c;
+}
+
+/**
+ * Head outputs (controls) [T, 66] -> Float32Array of (T - 1) * 256 samples (Python render_controls). `w` needs only
+ * the synth fields of a DspWeights (theta { data }, minphase, mp_noclamp, harm_bands, noise_bands, noise_fft): the
+ * tiny voices (tiny_voice.js) predict the controls themselves. h: { data, rows } or a flat frame-major array.
+ */
+function render_controls(w, h, seed = 7) {
+  h = asControls(h, 2 + w.harm_bands + w.noise_bands, 'nano_dsp.render_controls');
+  const t = h.rows;
+  if (t < 2) throw new Error(`nano_dsp.render_controls: need at least 2 frames of controls, got ${t}`);
+  const syn = new _Synth(w, seed);
+  const { f0, amp, env, th } = syn.frame_params(h);
+  const n = (t - 1) * HOP;
+  const { lo, hi, a } = sampleGrid(0, n, t);
+  const phase = new Float64Array(n);
+  let cum = 0.0;
+  for (let s = 0; s < n; s++) {
+    const f0s = f0[lo[s]] * (1 - a[s]) + f0[hi[s]] * a[s];
+    cum += 2.0 * Math.PI * f0s / SR;
+    phase[s] = cum % (2.0 * Math.PI);
+  }
+  const harm = _harm_from_tables(syn.tables(amp, th, t), lo, hi, a, phase);
+  const ola = new _OLA(w.noise_fft);
+  ola.set_total(t);
+  const noise = ola.push(noiseSpec(env, syn.white(0, t), t, syn.n_nb), t);
+  const out = new Float32Array(n);
+  for (let s = 0; s < n; s++) out[s] = harm[s] + noise[s];
+  return out;
+}
+
+function noiseSpec(env, white, t, nnb) { // env (float32) * white (complex128)
+  const re = new Float64Array(t * nnb), im = new Float64Array(t * nnb);
+  for (let i = 0; i < t * nnb; i++) { re[i] = env[i] * white.re[i]; im[i] = env[i] * white.im[i]; }
+  return { re, im };
+}
+
+function concatF64(a, b) {
+  if (!a.length) return b;
+  if (!b.length) return a;
+  const o = new Float64Array(a.length + b.length);
+  o.set(a); o.set(b, a.length);
+  return o;
+}
+
+/** Incremental render. push(mel_frames channel-major [100, k], final) -> newly final samples (Float32Array). */
+class DspStream {
+  constructor(w, seed = 7) {
+    this.w = w; this.syn = new _Synth(w, seed);
+    this.mel = new Float64Array(64 * N_MEL); // frame-major [frames, 100], grown by doubling
+    this.mel_frames = 0;
+    this.final = false;
+    this.ctl_rows = 0;                      // controls computed for frames [0, ctl_rows)
+    this.f0 = new Float64Array(0);          // views of the first ctl_rows rows of growable buffers
+    this.tab = new Float32Array(0);
+    this._f0Buf = new Float64Array(64);
+    this._tabBuf = new Float32Array(64 * (TABLE + 3));
+    this.istft = new _OLA(w.noise_fft);
+    this.noise_buf = new Float64Array(0);
+    this.harm_done = 0; this.out_done = 0;
+    this.phase = 0.0;                       // running phase (float64) after harm_done samples
+    this.harm_buf = new Float64Array(0);
+  }
+
+  _compute_controls() {
+    const tHave = this.mel_frames, done = this.ctl_rows, w = this.w;
+    const end = this.final ? tHave : tHave - w.lookahead;
+    if (end <= done) return;
+    const lo = Math.max(0, done - w.left_halo);
+    const hi = this.final ? tHave : end + w.lookahead;
+    const hAll = controlsFrameMajor(w, this.mel.subarray(lo * N_MEL, hi * N_MEL), hi - lo, lo === 0, this.final);
+    const first = lo === 0 ? 0 : lo + w.left_halo;
+    const nh = 2 + w.harm_bands + w.noise_bands;
+    const h = { data: hAll.data.subarray((done - first) * nh, (end - first) * nh), rows: end - done };
+    this.ctl_rows += h.rows;
+    const { f0, amp, env, th } = this.syn.frame_params(h);
+    const t0 = this.f0.length, t1 = t0 + h.rows, W = TABLE + 3;
+    if (t1 > this._f0Buf.length) { // grow by doubling (Python concatenates; same contents)
+      const cap = Math.max(t1, 2 * this._f0Buf.length);
+      const nf = new Float64Array(cap); nf.set(this._f0Buf.subarray(0, t0)); this._f0Buf = nf;
+      const nt = new Float32Array(cap * W); nt.set(this._tabBuf.subarray(0, t0 * W)); this._tabBuf = nt;
+    }
+    this._f0Buf.set(f0, t0);
+    this._tabBuf.set(this.syn.tables(amp, th, h.rows), t0 * W);
+    this.f0 = this._f0Buf.subarray(0, t1);
+    this.tab = this._tabBuf.subarray(0, t1 * W);
+    if (this.final) this.istft.set_total(end);
+    const spec = noiseSpec(env, this.syn.white(done, end), h.rows, this.syn.n_nb);
+    this.noise_buf = concatF64(this.noise_buf, this.istft.push(spec, h.rows));
+  }
+
+  _harmonic() {
+    const t = this.f0.length;
+    const total = this.final ? (this.mel_frames - 1) * HOP : null;
+    const ready = !this.final || t < this.mel_frames ? (t - 1) * HOP : total;
+    if (ready === null || ready <= this.harm_done) return;
+    const { lo, hi, a } = sampleGrid(this.harm_done, ready, t);
+    const n = ready - this.harm_done, phase = new Float64Array(n);
+    let s = 0.0, cum = 0.0;
+    for (let i = 0; i < n; i++) {
+      s += 2.0 * Math.PI * (this.f0[lo[i]] * (1 - a[i]) + this.f0[hi[i]] * a[i]) / SR;
+      cum = this.phase + s;
+      phase[i] = cum % (2.0 * Math.PI);
+    }
+    this.phase = cum;
+    this.harm_buf = concatF64(this.harm_buf, _harm_from_tables(this.tab, lo, hi, a, phase));
+    this.harm_done = ready;
+  }
+
+  push(melFrames, final = false) {
+    if (this.final) throw new Error('push after final');
+    const k = melFrames.length / N_MEL;
+    if (!Number.isInteger(k)) throw new Error('nano_dsp.DspStream.push: mel length is not a multiple of 100');
+    if ((this.mel_frames + k) * N_MEL > this.mel.length) {
+      const g = new Float64Array(Math.max(this.mel.length * 2, (this.mel_frames + k) * N_MEL));
+      g.set(this.mel.subarray(0, this.mel_frames * N_MEL)); this.mel = g;
+    }
+    for (let c = 0; c < N_MEL; c++) for (let i = 0; i < k; i++) this.mel[(this.mel_frames + i) * N_MEL + c] = melFrames[c * k + i];
+    this.mel_frames += k;
+    this.final = final;
+    this._compute_controls();
+    this._harmonic();
+    let n = Math.min(this.harm_buf.length, this.noise_buf.length);
+    if (final) n = Math.min(n, (this.mel_frames - 1) * HOP - this.out_done);
+    n = Math.max(n, 0);
+    const out = new Float32Array(n);
+    for (let i = 0; i < n; i++) out[i] = this.harm_buf[i] + this.noise_buf[i];
+    this.harm_buf = this.harm_buf.slice(n); this.noise_buf = this.noise_buf.slice(n);
+    this.out_done += n;
+    return out;
+  }
+}
+
+/**
+ * Incremental synth from controls (Python ControlStream): push(h, final) -> newly final samples (Float32Array).
+ * h is { data, rows } or a flat frame-major [k, 66] array, k >= 1. The pieces concatenate to render_controls() of all
+ * pushed controls to float rounding: the noise is per-frame counter-based and the harmonic phase is carried in float64.
+ */
+class ControlStream {
+  constructor(w, seed = 7) {
+    this.syn = new _Synth(w, seed);
+    this.n_ctl = 2 + w.harm_bands + w.noise_bands;
+    this.frames = 0;
+    this.final = false;
+    this.f0 = new Float64Array(0);          // views of the first `frames` rows of growable buffers
+    this.tab = new Float32Array(0);
+    this._f0Buf = new Float64Array(64);
+    this._tabBuf = new Float32Array(64 * (TABLE + 3));
+    this.istft = new _OLA(w.noise_fft);
+    this.noise_buf = new Float64Array(0);
+    this.harm_buf = new Float64Array(0);
+    this.harm_done = 0; this.out_done = 0;
+    this.phase = 0.0;                       // running phase (float64) after harm_done samples
+  }
+
+  push(h, final = false) {
+    if (this.final) throw new Error('push after final');
+    h = asControls(h, this.n_ctl, 'nano_dsp.ControlStream.push');
+    if (h.rows === 0) throw new Error('nano_dsp.ControlStream.push: empty chunk');
+    const done = this.frames;
+    if (final && done + h.rows < 2) throw new Error('nano_dsp.ControlStream: need at least 2 frames in total');
+    this.frames += h.rows;
+    this.final = final;
+    const { f0, amp, env, th } = this.syn.frame_params(h);
+    const t = this.frames, W = TABLE + 3;
+    if (t > this._f0Buf.length) { // grow by doubling (Python concatenates; same contents)
+      const cap = Math.max(t, 2 * this._f0Buf.length);
+      const nf = new Float64Array(cap); nf.set(this._f0Buf.subarray(0, done)); this._f0Buf = nf;
+      const nt = new Float32Array(cap * W); nt.set(this._tabBuf.subarray(0, done * W)); this._tabBuf = nt;
+    }
+    this._f0Buf.set(f0, done);
+    this._tabBuf.set(this.syn.tables(amp, th, h.rows), done * W);
+    this.f0 = this._f0Buf.subarray(0, t);
+    this.tab = this._tabBuf.subarray(0, t * W);
+    if (final) this.istft.set_total(t);
+    const spec = noiseSpec(env, this.syn.white(done, t), h.rows, this.syn.n_nb);
+    this.noise_buf = concatF64(this.noise_buf, this.istft.push(spec, h.rows));
+    const ready = (t - 1) * HOP;
+    if (ready > this.harm_done) {
+      const { lo, hi, a } = sampleGrid(this.harm_done, ready, t);
+      const n = ready - this.harm_done, phase = new Float64Array(n);
+      let s = 0.0, cum = 0.0;
+      for (let i = 0; i < n; i++) { // self.phase + np.cumsum(...): the running sum first, then the offset
+        s += 2.0 * Math.PI * (this.f0[lo[i]] * (1 - a[i]) + this.f0[hi[i]] * a[i]) / SR;
+        cum = this.phase + s;
+        phase[i] = cum % (2.0 * Math.PI);
+      }
+      this.phase = cum;
+      this.harm_buf = concatF64(this.harm_buf, _harm_from_tables(this.tab, lo, hi, a, phase));
+      this.harm_done = ready;
+    }
+    let k = Math.min(this.harm_buf.length, this.noise_buf.length);
+    if (final) k = Math.min(k, (t - 1) * HOP - this.out_done);
+    k = Math.max(k, 0);
+    const out = new Float32Array(k);
+    for (let i = 0; i < k; i++) out[i] = this.harm_buf[i] + this.noise_buf[i];
+    this.harm_buf = this.harm_buf.slice(k); this.noise_buf = this.noise_buf.slice(k);
+    this.out_done += k;
+    return out;
+  }
+}
+
+/**
+ * nano_dsp.stream_local with prefix_ids null: durations and the token stage over the whole id sequence, then the
+ * frame stage and the decoder chunk by chunk (first `first_chunk_frames` + the decoder look-ahead, doubling up
+ * to `chunk_frames`). Yields Float32Array pieces; concatenated they equal render() to float32 rounding.
+ * front_w: nano_front.NanoWeights; dspw: DspWeights; full_ids: array of ids or a function returning one.
+ */
+function* stream_local(front_w, dspw, prefix_ids, full_ids, { seed = 7, length_scale = 1.0,
+  first_chunk_frames = 4, chunk_frames = 128 } = {}) {
+  if (prefix_ids !== null && prefix_ids !== undefined) {
+    throw new Error('nano_dsp.stream_local: the prefix (first-words) path is not ported; pass prefix_ids = null');
+  }
+  if (first_chunk_frames < 1 || chunk_frames < first_chunk_frames) {
+    throw new Error(`need 1 <= first_chunk_frames <= chunk_frames, got ${first_chunk_frames}, ${chunk_frames}`);
+  }
+  const acHalo = acoustic_halo_frames(front_w.m);
+  const ds = new DspStream(dspw, seed);
+  let pushed = 0, size = first_chunk_frames + dspw.lookahead;
+  const ids = Array.from(typeof full_ids === 'function' ? full_ids() : full_ids, Number);
+  if (!ids.length) throw new Error('nano: empty phoneme id sequence');
+  const durations = duration_forward(front_w, ids, length_scale);
+  const plan = acoustic_plan(front_w, ids, durations);
+  const total = plan.frames;
+  if (total < 2) throw new Error('nano_dsp: need at least 2 frames');
+  while (pushed < total) {
+    const b = Math.min(total, pushed + size);
+    const alo = Math.max(0, pushed - acHalo), ahi = Math.min(total, b + acHalo);
+    const win = acoustic_frames(front_w, plan, alo, ahi), wt = ahi - alo, k = b - pushed;
+    const chunk = new Float32Array(N_MEL * k);
+    for (let c = 0; c < N_MEL; c++) chunk.set(win.subarray(c * wt + pushed - alo, c * wt + b - alo), c * k);
+    const out = ds.push(chunk, b === total);
+    if (out.length) yield out;
+    pushed = b;
+    size = Math.min(chunk_frames, size * 2);
+  }
+}
+
+return { parseNpz, loadDspWeights, _mel_centres, _interp_bands, _gelu, _layernorm, _splitmix64, _conv_valid, _pad_edges, controls, _band_interp_matrix, _minimum_phase, _minphase_matrix, _noise_interp_matrix, _harm_from_tables, render, render_controls, stream_local, DspWeights, _Synth, _OLA, DspStream, ControlStream, SR, HOP, N_FFT, N_HARM, HARM_BANDS, NOISE_BANDS, F0_REF, F0_SCALE, MEL_MEAN, MEL_STD, N_BINS, TABLE_LINEAR, TABLE, WHITE_CACHE_FRAMES };
+})();
+
+// ===== web/nano_piper_voice.js (Ampixa/sanoTTS) =====
+const __nano_piper_voice = (() => {
+/*
+ * A nano voice that speaks a Piper voice's phoneme ids, end to end: text -> Piper 1.8 ids (snt_g2p_piper18 + piper_front.js,
+ * with tashkeel diacritization for Arabic or zh_g2p pinyin lexicon for Chinese) -> int8 local-feature duration + acoustic
+ * front (nano_front.js) -> mel-100 -> harmonic-plus-noise decoder (nano_dsp.js) -> 24 kHz audio, streamed sentence by sentence.
+ *
+ * Mirrors sanotts.engine for such a voice (meta.json frontend.type "piper-espeak" plus a dsp_decoder):
+ * Engine.synthesize_stream -> _piper_stream -> per Piper sentence synthesize_ids_stream -> nano_dsp.stream_local
+ * (prefix None, seed DEFAULT_NANO_SEED, first chunk 4 frames, then doubling to 128), each piece clipped to [-1, 1].
+ *
+ * Everything model-specific comes from the voice folder's meta.json (file names, sizes, sha256, espeak voice), so
+ * another language is a new folder, not new code. ES module, no dependencies; browser and Node >= 18.
+ */
+
+const { DspWeights, stream_local } = __nano_dsp;
+const { NanoWeights, parse_meta_header, is_local } = __nano_front;
+const { createPiperFrontend } = __piper_front;
+/** sanotts.engine.DEFAULT_NANO_SEED (needs BigInt: it is above 2^53). */
+const DEFAULT_NANO_SEED = 2236265385529901705n;
+const NANO_FIRST_CHUNK_FRAMES = 4;
+const NANO_CHUNK_FRAMES = 128;
+
+/** True for a meta.json this module can play. */
+function isPiperNanoMeta(meta) {
+  return !!meta && typeof meta.dsp_decoder === 'string' && !!meta.frontend && meta.frontend.type === 'piper-espeak';
+}
+
+async function sha256Hex(bytes) {
+  const subtle = globalThis.crypto && globalThis.crypto.subtle;
+  if (!subtle) return null; // insecure browser origin: only the byte length can be checked
+  const d = await subtle.digest('SHA-256', bytes);
+  return Array.from(new Uint8Array(d), (b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+async function checked(bytes, name, size, sha) {
+  if (size !== undefined && bytes.length !== size) {
+    throw new Error(`nano voice: ${name} is ${bytes.length} bytes, meta.json says ${size}`);
+  }
+  if (sha) {
+    const got = await sha256Hex(bytes);
+    if (got !== null && got !== sha) throw new Error(`nano voice: ${name} sha256 ${got} != meta.json ${sha}`);
+  }
+  return bytes;
+}
+
+/**
+ * Build a playable voice.
+ *   meta      the voice's parsed meta.json
+ *   readFile  async (fileName) -> Uint8Array, a file of the same voice folder
+ *   g2p       an instantiated snt_g2p_piper18 Emscripten module (required for espeak voices; omitted for pinyin voices)
+ *   tashkeel  optional TashkeelDiacritizer for Arabic (espeak_voice === "ar")
+ *   zhG2P     optional ZhG2P lexicon frontend for Chinese pinyin voices (phoneme_type === "pinyin")
+ */
+async function loadPiperNanoVoice({ meta, readFile, g2p = null, tashkeel = null, zhG2P = null, readEspeakDict = null }) {
+  if (!isPiperNanoMeta(meta)) throw new Error('nano voice: meta.json is not a piper-espeak voice with a dsp_decoder');
+  for (const k of ['front', 'offsets_header', 'dsp_decoder']) {
+    if (typeof meta[k] !== 'string') throw new Error(`nano voice: meta.json lacks "${k}"`);
+  }
+  if (!meta.frontend.phoneme_config || !meta.frontend.espeak_voice) {
+    throw new Error('nano voice: meta.json frontend needs phoneme_config and espeak_voice');
+  }
+  const [front, header, dsp, cfg] = await Promise.all([
+    readFile(meta.front).then((b) => checked(b, meta.front, meta.front_bytes, meta.front_sha256)),
+    readFile(meta.offsets_header).then((b) => checked(b, meta.offsets_header, undefined, meta.offsets_header_sha256)),
+    readFile(meta.dsp_decoder).then((b) => checked(b, meta.dsp_decoder, meta.dsp_decoder_bytes, meta.dsp_decoder_sha256)),
+    readFile(meta.frontend.phoneme_config),
+  ]);
+  const offsets = parse_meta_header(new TextDecoder().decode(header));
+  if (meta.local_features !== undefined && Boolean(meta.local_features) !== is_local(offsets)) {
+    throw new Error('nano voice: meta.json local_features disagrees with NANO_LOCAL_FEATURES in the header');
+  }
+  if (meta.vocab_size !== undefined && meta.vocab_size !== offsets.NANO_VOCAB) {
+    throw new Error(`nano voice: meta.json vocab_size ${meta.vocab_size} != header NANO_VOCAB ${offsets.NANO_VOCAB}`);
+  }
+  const frontW = new NanoWeights(front, offsets);
+  const dspW = await DspWeights.load_npz(dsp);
+  const config = JSON.parse(new TextDecoder().decode(cfg));
+  const sampleRate = meta.sample_rate || 24000;
+  const isPinyin = config.phoneme_type === 'pinyin';
+
+  let sentences;
+  let dispose = () => {};
+
+  if (isPinyin) {
+    if (!zhG2P || typeof zhG2P.textToIds !== 'function') {
+      throw new Error('nano voice: a zhG2P lexicon frontend is required for pinyin voices');
+    }
+    const flatIdMap = Object.fromEntries(
+      Object.entries(config.phoneme_id_map || {}).map(([k, ids]) => [k, Array.isArray(ids) ? ids[0] : ids]),
+    );
+    const padId = flatIdMap._ ?? 0;
+    sentences = (text) => {
+      const clean = String(text).trim();
+      if (!clean) throw new Error('text is empty');
+      const parts = clean.match(/[^。？！.?!]+[。？！.?!]*/gu) || [clean];
+      const out = [];
+      for (const part of parts) {
+        const s = part.trim();
+        if (!s) continue;
+        try {
+          const ids = Array.from(zhG2P.textToIds(s, flatIdMap).ids).filter((id) => id !== padId);
+          if (ids.length > 2) out.push(ids);
+        } catch {
+          // skip punctuation-only fragments
+        }
+      }
+      if (!out.length) {
+        const ids = Array.from(zhG2P.textToIds(clean, flatIdMap).ids).filter((id) => id !== padId);
+        if (ids.length > 2) out.push(ids);
+      }
+      if (!out.length) throw new Error(`nano voice: pinyin produced no usable ids for ${JSON.stringify(text)}`);
+      return out;
+    };
+  } else {
+    if (!g2p || typeof g2p.cwrap !== 'function') throw new Error('nano voice: a snt_g2p_piper18 module is required');
+    if (typeof g2p._snt_g2p_init === 'function') {
+      const rc = g2p._snt_g2p_init();
+      if (rc !== 0) throw new Error(`nano voice: snt_g2p_init failed (${rc})`);
+    }
+    const setVoice = g2p.cwrap('snt_g2p_set_voice', 'number', ['string', 'number']);
+    const espeakVoice = meta.frontend.espeak_voice, slot = Number(meta.frontend.g2p_voice_slot ?? 0);
+    const ESPEAK_DICT_ALIAS = { nb: 'no', ltg: 'lv', hyw: 'hy' };
+    const baseLang = String(espeakVoice).split(/[-_]/)[0];
+    const dictLang = ESPEAK_DICT_ALIAS[baseLang] || baseLang;
+    if (g2p.FS && dictLang) {
+      const dictPath = `/espeak/${dictLang}_dict`;
+      let hasDict = false;
+      try { g2p.FS.stat(dictPath); hasDict = true; } catch {}
+      if (!hasDict) {
+        if (typeof readEspeakDict !== 'function') {
+          throw new Error(`nano voice: ${dictPath} is not bundled in snt_g2p_piper18 and no readEspeakDict loader was supplied`);
+        }
+        const dictBytes = await readEspeakDict(`${dictLang}_dict`);
+        g2p.FS.writeFile(dictPath, dictBytes instanceof Uint8Array ? dictBytes : new Uint8Array(dictBytes));
+      }
+    }
+    const front_end = createPiperFrontend({ module: g2p, config });
+    sentences = (text) => {
+      let input = String(text).trim();
+      if (!input) throw new Error('text is empty');
+      if (espeakVoice === 'ar' && tashkeel && typeof tashkeel.diacritize === 'function') {
+        input = tashkeel.diacritize(input);
+      }
+      const rc = setVoice(espeakVoice, slot);
+      if (rc !== 0) throw new Error(`nano voice: snt_g2p_set_voice("${espeakVoice}", ${slot}) failed (${rc})`);
+      return front_end.sentences(input);
+    };
+    dispose = () => front_end.dispose();
+  }
+
+  function* streamIds(ids, { seed = DEFAULT_NANO_SEED, lengthScale = 1.0, firstChunkFrames = NANO_FIRST_CHUNK_FRAMES,
+    chunkFrames = NANO_CHUNK_FRAMES } = {}) {
+    if (!(lengthScale > 0)) throw new Error(`duration length scale must be positive, got ${lengthScale}`);
+    for (const piece of stream_local(frontW, dspW, null, ids, { seed, length_scale: lengthScale,
+      first_chunk_frames: firstChunkFrames, chunk_frames: chunkFrames })) {
+      for (let i = 0; i < piece.length; i++) piece[i] = Math.min(1, Math.max(-1, piece[i]));
+      yield piece;
+    }
+  }
+
+  function* stream(text, opts = {}) {
+    const all = sentences(text);
+    for (let s = 0; s < all.length; s++) {
+      for (const samples of streamIds(all[s], opts)) yield { samples, sentence: s, sentences: all.length, ids: all[s] };
+    }
+  }
+
+  function synthesize(text, opts = {}) {
+    const parts = [];
+    let n = 0, ids = 0, last = -1;
+    for (const p of stream(text, opts)) {
+      parts.push(p.samples); n += p.samples.length;
+      if (p.sentence !== last) { ids += p.ids.length; last = p.sentence; }
+    }
+    const samples = new Float32Array(n);
+    let o = 0;
+    for (const p of parts) { samples.set(p, o); o += p.length; }
+    return { samples, sampleRate, phonemeCount: ids };
+  }
+
+  return { meta, sampleRate, frontWeights: frontW, dspWeights: dspW, sentences, streamIds, stream, synthesize, dispose };
+}
+
+return { isPiperNanoMeta, loadPiperNanoVoice, DEFAULT_NANO_SEED, NANO_FIRST_CHUNK_FRAMES, NANO_CHUNK_FRAMES };
+})();
+
+// ===== web/tiny_voice.js (Ampixa/sanoTTS) =====
+const __tiny_voice = (() => {
+/*
+ * The "tiny" voice runtime in JavaScript: Piper phoneme ids -> per-frame synth controls -> harmonic-plus-noise audio.
+ *
+ * One-to-one port of pypkg/sanotts/nano_tiny.py (the reference; read its parse_blob docstring for the blob layout).
+ * A tiny voice is one small convolutional network (26,435 float16 weights for en-hfc-26k) that predicts phoneme
+ * durations and, for every 256-sample frame, the 66 controls of the fixed harmonic-plus-noise synth in nano_dsp.js
+ * (log pitch, a voicing logit, a 40-band harmonic and a 24-band noise log envelope). There is no mel and no neural
+ * decoder: the controls go straight into nano_dsp.render_controls / ControlStream.
+ *
+ * The network runs in float64 (as numpy does); matrix products sum in a different order than BLAS, so controls
+ * match the reference to ~1e-6, not bit for bit. Durations are rounded half to even (numpy's np.round), which
+ * JavaScript's Math.round is not.
+ *
+ * Text -> ids is the Piper 1.8 espeak path the browser nano voices use (snt_g2p_piper18 + piper_front.js): one id
+ * array per Piper sentence, BOS ... EOS, without Piper's interleaved pad id.
+ *
+ * Two levels:
+ *   - parse_blob / durations / controls / synthesize_ids / stream_ids: nano_tiny's functions (seed 7 by default,
+ *     output not clipped);
+ *   - loadTinyVoice / loadTinyVoiceFromUrl: a playable voice with sanotts.engine's semantics (seed
+ *     DEFAULT_NANO_SEED, every piece clipped to [-1, 1], streamed per Piper sentence), the same interface as
+ *     nano_piper_voice.js.
+ *
+ * ES module, no dependencies; browsers and Node >= 18.
+ */
+
+const { ControlStream, HOP, SR, N_HARM, _gelu, _layernorm, render_controls } = __nano_dsp;
+const { DEFAULT_NANO_SEED, NANO_CHUNK_FRAMES, NANO_FIRST_CHUNK_FRAMES } = __nano_piper_voice;
+const { createPiperFrontend } = __piper_front;
+const TINY_MAGIC = 'SNT1';
+const TINY_VERSION = 1;
+const TINY_HEADER_BYTES = 64;
+const N_THETA = 80;
+const N_OUT = 66;
+const FLAG_MINPHASE = 1, FLAG_MP_NOCLAMP = 2;
+const KNOWN_FLAGS = FLAG_MINPHASE | FLAG_MP_NOCLAMP;
+const THETA_OFFSET = TINY_HEADER_BYTES;
+const WEIGHTS_OFFSET = TINY_HEADER_BYTES + 4 * N_THETA;
+/** A sentence longer than this many frames (262,144 frames, about 46 minutes) is refused rather than allocated. */
+const MAX_FRAMES = 1 << 18;
+
+/** A blob that is not a valid tiny voice. */
+class TinyFormatError extends Error {
+  constructor(message) { super(message); this.name = 'TinyFormatError'; }
+}
+
+// --------------------------------------------------------------------------------------------------- blob parsing
+
+function halfToFloat(h) {
+  const s = h & 0x8000 ? -1 : 1, e = (h >> 10) & 0x1f, f = h & 0x3ff;
+  if (e === 0) return s * f * 2 ** -24;
+  if (e === 31) return f ? NaN : s * Infinity;
+  return s * (1 + f / 1024) * 2 ** (e - 15);
+}
+
+/** Row-major [rows, cols] -> its transpose [cols, rows] (pure re-indexing, for the inner loops). */
+function transpose(a, rows, cols) {
+  const t = new Float64Array(rows * cols);
+  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) t[c * rows + r] = a[r * cols + c];
+  return t;
+}
+
+/**
+ * tiny_f16.bin (ArrayBuffer / Uint8Array) -> weights. The layout is nano_tiny.parse_blob's (little-endian):
+ *   0   char[4] "SNT1"; u16 version (1); u16 header_bytes (64)
+ *   8   u16 vocab, e, d, n_tok, n_frm, kern, mult, n_out (66)
+ *   24  u16 harm_bands, noise_bands, noise_fft, flags (bit 0 minimum phase, bit 1 min phase from the unclamped
+ *       envelope)
+ *   32  u32 n_weights; f32 reserved; 24 zero bytes
+ *   64  f32[80] theta (harmonic phase constants)
+ *   384 f16[n_weights]: emb [vocab, e]; proj.w [d, e]; proj.b [d]; n_tok token blocks; dur.w [d]; dur.b [1];
+ *       pos.w [d, 3]; pos.b [d]; n_frm frame blocks; head.w [66, d]; head.b [66].
+ *       A block: dw.w [d, kern]; dw.b [d]; norm.w [d]; norm.b [d]; p1.w [d*mult, d]; p1.b [d*mult];
+ *       p2.w [d, d*mult]; p2.b [d]; gamma [d].
+ * Throws TinyFormatError on anything else. Every weight is widened to float64 (as nano_tiny does).
+ */
+function parse_blob(data) {
+  let u8;
+  if (data instanceof Uint8Array) u8 = data;
+  else if (data instanceof ArrayBuffer) u8 = new Uint8Array(data);
+  else if (ArrayBuffer.isView(data)) u8 = new Uint8Array(data.buffer, data.byteOffset, data.byteLength);
+  else throw new TinyFormatError('tiny: blob must be an ArrayBuffer or a typed array');
+  if (u8.length < WEIGHTS_OFFSET) {
+    throw new TinyFormatError(`tiny: blob is ${u8.length} bytes, shorter than the ${WEIGHTS_OFFSET}-byte header + theta`);
+  }
+  const magic = String.fromCharCode(u8[0], u8[1], u8[2], u8[3]);
+  if (magic !== TINY_MAGIC) throw new TinyFormatError(`tiny: not a tiny voice blob (magic ${JSON.stringify(magic)}, expected "${TINY_MAGIC}")`);
+  const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+  const u16 = (o) => dv.getUint16(o, true);
+  const version = u16(4), hdr = u16(6);
+  if (version !== TINY_VERSION || hdr !== TINY_HEADER_BYTES) {
+    throw new TinyFormatError(`tiny: unsupported blob version ${version} / header ${hdr} (this runtime reads version ${TINY_VERSION}, header ${TINY_HEADER_BYTES})`);
+  }
+  const [vocab, e, d, nTok, nFrm, kern, mult, nOut] = [8, 10, 12, 14, 16, 18, 20, 22].map(u16);
+  const [hb, nb, nfft, flags] = [24, 26, 28, 30].map(u16);
+  const nW = dv.getUint32(32, true);
+  if (nOut !== N_OUT || hb + nb + 2 !== N_OUT) {
+    throw new TinyFormatError(`tiny: unexpected output size ${nOut} (${hb} harmonic + ${nb} noise bands + 2, expected ${N_OUT})`);
+  }
+  if (kern % 2 !== 1 || Math.min(vocab, e, d, kern, mult) < 1) {
+    throw new TinyFormatError(`tiny: bad dimensions in blob header (vocab ${vocab}, e ${e}, d ${d}, kern ${kern}, mult ${mult})`);
+  }
+  if (hb < 2 || nb < 2) throw new TinyFormatError(`tiny: need at least 2 harmonic and 2 noise bands, got ${hb} and ${nb}`);
+  if (nfft < HOP || nfft % HOP || (nfft / 2) & (nfft / 2 - 1)) {
+    throw new TinyFormatError(`tiny: noise_fft ${nfft} must be a power-of-two multiple of the ${HOP}-sample hop`);
+  }
+  if (flags & ~KNOWN_FLAGS) throw new TinyFormatError(`tiny: unknown flag bits 0x${(flags & ~KNOWN_FLAGS).toString(16)} in blob header`);
+  for (let i = 40; i < TINY_HEADER_BYTES; i++) {
+    if (u8[i] !== 0) throw new TinyFormatError(`tiny: reserved header byte ${i} is ${u8[i]}, must be 0`);
+  }
+  const want = WEIGHTS_OFFSET + 2 * nW;
+  if (u8.length !== want) throw new TinyFormatError(`tiny: blob is ${u8.length} bytes, header says ${want}`);
+  const block = d * kern + 3 * d + 2 * d * mult * d + d * mult + 2 * d;
+  const expect = vocab * e + d * e + d + nTok * block + d + 1 + 3 * d + d + nFrm * block + N_OUT * d + N_OUT;
+  if (expect !== nW) throw new TinyFormatError(`tiny: header dimensions need ${expect} weights, header n_weights says ${nW}`);
+
+  const theta = new Float64Array(N_THETA);
+  for (let i = 0; i < N_THETA; i++) theta[i] = dv.getFloat32(THETA_OFFSET + 4 * i, true);
+  const flat = new Float64Array(nW);
+  for (let i = 0; i < nW; i++) flat[i] = halfToFloat(u16(WEIGHTS_OFFSET + 2 * i));
+  for (let i = 0; i < nW; i++) if (!Number.isFinite(flat[i])) throw new TinyFormatError(`tiny: weight ${i} is not finite`);
+  for (let i = 0; i < N_THETA; i++) if (!Number.isFinite(theta[i])) throw new TinyFormatError(`tiny: theta ${i} is not finite`);
+
+  let pos = 0;
+  const take = (n) => { const out = flat.subarray(pos, pos + n); pos += n; return out; };
+  const dm = d * mult;
+  const takeBlock = () => {
+    const b = { dw_w: take(d * kern), dw_b: take(d), n_w: take(d), n_b: take(d), p1_w: take(dm * d), p1_b: take(dm),
+      p2_w: take(d * dm), p2_b: take(d), gamma: take(d) };
+    b.p1_t = transpose(b.p1_w, dm, d); // [d, dm]
+    b.p2_t = transpose(b.p2_w, d, dm); // [dm, d]
+    return b;
+  };
+  const emb = take(vocab * e), proj_w = take(d * e), proj_b = take(d);
+  const tok = Array.from({ length: nTok }, takeBlock);
+  const dur_w = take(d), dur_b = take(1)[0], pos_w = take(3 * d), pos_b = take(d);
+  const frm = Array.from({ length: nFrm }, takeBlock);
+  const head_w = take(N_OUT * d), head_b = take(N_OUT);
+  if (pos !== nW) throw new TinyFormatError(`tiny: internal layout error, read ${pos} of ${nW} weights`);
+  const synth = { theta: { data: theta }, minphase: Boolean(flags & FLAG_MINPHASE),
+    mp_noclamp: Boolean(flags & FLAG_MP_NOCLAMP), harm_bands: hb, noise_bands: nb, noise_fft: nfft };
+  if (N_THETA !== N_HARM) throw new TinyFormatError(`tiny: synth has ${N_HARM} harmonics, blob ${N_THETA} phase constants`);
+  return { vocab, e, d, kern, mult, emb, proj_w, proj_b, tok, dur_w, dur_b, pos_w, pos_b, frm, head_w, head_b,
+    proj_t: transpose(proj_w, d, e), head_t: transpose(head_w, N_OUT, d), synth, n_weights: nW };
+}
+
+/** Every number the voice stores: the network's weights plus the synth's phase constants. */
+function stored_numbers(w) { return w.n_weights + w.synth.theta.data.length; }
+
+// ------------------------------------------------------------------------------------------------------- network
+
+/** x [T, inDim] row-major, wT [inDim, outDim] (the transposed torch weight), b [outDim] -> x @ W.T + b. */
+function linear(x, T, inDim, wT, b, outDim) {
+  const out = new Float64Array(T * outDim);
+  for (let t = 0; t < T; t++) {
+    const o = t * outDim, xi = t * inDim;
+    for (let i = 0; i < inDim; i++) {
+      const v = x[xi + i], r = i * outDim;
+      for (let j = 0; j < outDim; j++) out[o + j] += v * wT[r + j];
+    }
+    for (let j = 0; j < outDim; j++) out[o + j] += b[j];
+  }
+  return out;
+}
+
+/** x [T, d]: depthwise conv (zero padding, as torch's padding=k//2) -> LayerNorm -> MLP (GELU), gated residual. */
+function block(w, b, x, T) {
+  const d = w.d, k = w.kern, half = k >> 1, dm = d * w.mult;
+  const y = new Float64Array(T * d);
+  for (let j = 0; j < k; j++) { // y += xp[j:j + T] * dw_w[:, j], tap by tap like the reference
+    for (let t = 0; t < T; t++) {
+      const src = t + j - half;
+      if (src < 0 || src >= T) continue; // the zero padding contributes exactly 0
+      const o = t * d, xi = src * d;
+      for (let c = 0; c < d; c++) y[o + c] += x[xi + c] * b.dw_w[c * k + j];
+    }
+  }
+  for (let t = 0; t < T; t++) for (let c = 0; c < d; c++) y[t * d + c] += b.dw_b[c];
+  const n = _layernorm(y, T, d, b.n_w, b.n_b);
+  const h = _gelu(linear(n, T, d, b.p1_t, b.p1_b, dm));
+  const z = linear(h, T, dm, b.p2_t, b.p2_b, d);
+  const out = new Float64Array(T * d);
+  for (let t = 0; t < T; t++) for (let c = 0; c < d; c++) out[t * d + c] = x[t * d + c] + b.gamma[c] * z[t * d + c];
+  return out;
+}
+
+/** numpy's np.round: round half to even (Math.round rounds half up). */
+function roundHalfEven(v) {
+  const f = Math.floor(v), r = v - f; // exact for any double of magnitude below 2^52
+  if (r < 0.5) return f;
+  if (r > 0.5) return f + 1;
+  return f % 2 === 0 ? f : f + 1;
+}
+
+function checkIds(w, ids) {
+  let arr;
+  try { arr = Array.from(ids, (v) => (typeof v === 'bigint' ? Number(v) : v)); }
+  catch (err) { throw new TypeError(`tiny: phoneme ids must be an iterable of integers (${err.message})`); }
+  if (!arr.length) throw new RangeError('tiny: need a non-empty phoneme id sequence');
+  for (let i = 0; i < arr.length; i++) {
+    const v = arr[i];
+    if (!Number.isInteger(v)) throw new TypeError(`tiny: phoneme id ${i} is ${v}, not an integer`);
+    if (v < 0 || v >= w.vocab) throw new RangeError(`tiny: phoneme id ${v} at position ${i} is out of range [0, ${w.vocab})`);
+  }
+  return arr;
+}
+
+function checkScale(lengthScale) {
+  if (typeof lengthScale !== 'number' || !(lengthScale > 0) || !Number.isFinite(lengthScale)) {
+    throw new RangeError(`tiny: length scale must be a positive finite number, got ${lengthScale}`);
+  }
+}
+
+/**
+ * ids [N] -> { x: token states [N, d] (Float64Array), logd [N] (Float64Array), dur [N] (Int32Array) }.
+ * Frames per phoneme: max(1, round_half_even(expm1(logd) * lengthScale)), as nano_tiny.durations.
+ */
+function durations(w, ids, lengthScale = 1.0) {
+  checkScale(lengthScale);
+  const arr = checkIds(w, ids), N = arr.length, d = w.d, e = w.e;
+  const xe = new Float64Array(N * e);
+  for (let i = 0; i < N; i++) xe.set(w.emb.subarray(arr[i] * e, arr[i] * e + e), i * e);
+  let x = linear(xe, N, e, w.proj_t, w.proj_b, d);
+  for (const b of w.tok) x = block(w, b, x, N);
+  const logd = new Float64Array(N), dur = new Int32Array(N);
+  let total = 0;
+  for (let i = 0; i < N; i++) {
+    let s = 0.0;
+    for (let c = 0; c < d; c++) s += x[i * d + c] * w.dur_w[c];
+    logd[i] = s + w.dur_b;
+    const v = Math.max(roundHalfEven(Math.expm1(logd[i]) * lengthScale), 1);
+    if (!Number.isFinite(v) || v > MAX_FRAMES) {
+      throw new RangeError(`tiny: phoneme ${i} gets ${v} frames (log duration ${logd[i]}); refusing to render`);
+    }
+    dur[i] = v;
+    total += v;
+  }
+  if (total > MAX_FRAMES) throw new RangeError(`tiny: ${total} frames is more than the ${MAX_FRAMES}-frame limit; split the text`);
+  return { x, logd, dur };
+}
+
+/** Token states [N, d] and durations [N] -> synth controls { data [T, 66] (Float64Array), rows: T }. */
+function controls(w, x, dur) {
+  const N = dur.length, d = w.d;
+  if (x.length !== N * d) throw new RangeError(`tiny: token states hold ${x.length} values, need ${N} x ${d}`);
+  let T = 0;
+  for (let i = 0; i < N; i++) {
+    if (!Number.isInteger(dur[i]) || dur[i] < 1) throw new RangeError(`tiny: duration ${i} is ${dur[i]}, need an integer >= 1`);
+    T += dur[i];
+  }
+  if (T > MAX_FRAMES) throw new RangeError(`tiny: ${T} frames is more than the ${MAX_FRAMES}-frame limit`);
+  let h = new Float64Array(T * d);
+  for (let i = 0, f = 0; i < N; i++) {
+    const n = dur[i], dd = n, lg = Math.log(dd) / 3.0;
+    for (let p = 0; p < n; p++, f++) {
+      const a = (p + 0.5) / dd, b = 1.0 - a, o = f * d, xi = i * d;
+      for (let c = 0; c < d; c++) {
+        const pw = c * 3; // pf @ pos_w.T, pos_w [d, 3]
+        h[o + c] = x[xi + c] + (a * w.pos_w[pw] + b * w.pos_w[pw + 1] + lg * w.pos_w[pw + 2]) + w.pos_b[c];
+      }
+    }
+  }
+  for (const b of w.frm) h = block(w, b, h, T);
+  return { data: linear(h, T, d, w.head_t, w.head_b, N_OUT), rows: T };
+}
+
+function checkSeed(seed) {
+  if (typeof seed === 'bigint') {
+    if (seed < 0n || seed >= 1n << 64n) throw new RangeError(`tiny: seed ${seed} is outside [0, 2^64)`);
+    return;
+  }
+  if (!Number.isSafeInteger(seed) || seed < 0) throw new RangeError(`tiny: seed must be a non-negative safe integer or a BigInt, got ${seed}`);
+}
+
+function checkControls(h) {
+  for (let i = 0; i < h.data.length; i++) {
+    if (!Number.isFinite(h.data[i])) throw new RangeError(`tiny: control ${i % N_OUT} of frame ${Math.floor(i / N_OUT)} is not finite`);
+  }
+}
+
+/** ids -> Float32Array at 24 kHz, (frames - 1) * 256 samples, not clipped (nano_tiny.synthesize_ids). */
+function synthesize_ids(w, ids, { lengthScale = 1.0, seed = 7 } = {}) {
+  checkSeed(seed);
+  const { x, dur } = durations(w, ids, lengthScale);
+  const h = controls(w, x, dur);
+  if (h.rows < 2) throw new RangeError('tiny: need at least 2 frames');
+  checkControls(h);
+  return render_controls(w.synth, h, seed);
+}
+
+/**
+ * synthesize_ids() in pieces (nano_tiny.stream_ids): controls for the whole sentence (cheap), then the synth chunk
+ * by chunk through nano_dsp.ControlStream (first `firstChunkFrames` frames, doubling up to `chunkFrames`). The
+ * pieces concatenate to synthesize_ids() to float rounding. Yields non-empty Float32Arrays.
+ */
+function* stream_ids(w, ids, { lengthScale = 1.0, seed = 7, firstChunkFrames = 4, chunkFrames = 128 } = {}) {
+  if (!Number.isInteger(firstChunkFrames) || !Number.isInteger(chunkFrames) || firstChunkFrames < 1 || chunkFrames < firstChunkFrames) {
+    throw new RangeError(`tiny: need integers 1 <= firstChunkFrames <= chunkFrames, got ${firstChunkFrames}, ${chunkFrames}`);
+  }
+  checkSeed(seed);
+  const { x, dur } = durations(w, ids, lengthScale);
+  const h = controls(w, x, dur), T = h.rows;
+  if (T < 2) throw new RangeError('tiny: need at least 2 frames');
+  checkControls(h);
+  const cs = new ControlStream(w.synth, seed);
+  for (let a = 0, size = firstChunkFrames; a < T; size = Math.min(chunkFrames, size * 2)) {
+    const b = Math.min(T, a + size);
+    const out = cs.push({ data: h.data.subarray(a * N_OUT, b * N_OUT), rows: b - a }, b === T);
+    if (out.length) yield out;
+    a = b;
+  }
+}
+
+// ------------------------------------------------------------------------------------------------------- sha-256
+
+const K256 = new Uint32Array([
+  0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+  0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+  0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+  0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+  0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+  0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+  0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+  0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2,
+]);
+
+/**
+ * Plain-JS SHA-256 (FIPS 180-4), hex. Used only where WebCrypto is unavailable (a browser page on an insecure
+ * http:// origin has no crypto.subtle), so the weights are verified everywhere instead of only where it is easy.
+ */
+function sha256HexSync(bytes) {
+  const n = bytes.length, total = ((n + 9 + 63) >> 6) << 6;
+  const m = new Uint8Array(total);
+  m.set(bytes);
+  m[n] = 0x80;
+  const bits = n * 8, dv = new DataView(m.buffer);
+  dv.setUint32(total - 8, Math.floor(bits / 2 ** 32), false);
+  dv.setUint32(total - 4, bits >>> 0, false);
+  const H = new Uint32Array([0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19]);
+  const W = new Uint32Array(64);
+  const rotr = (x, r) => (x >>> r) | (x << (32 - r));
+  for (let off = 0; off < total; off += 64) {
+    for (let i = 0; i < 16; i++) W[i] = dv.getUint32(off + 4 * i, false);
+    for (let i = 16; i < 64; i++) {
+      const s0 = rotr(W[i - 15], 7) ^ rotr(W[i - 15], 18) ^ (W[i - 15] >>> 3);
+      const s1 = rotr(W[i - 2], 17) ^ rotr(W[i - 2], 19) ^ (W[i - 2] >>> 10);
+      W[i] = (W[i - 16] + s0 + W[i - 7] + s1) >>> 0;
+    }
+    let [a, b, c, d, e, f, g, h] = H;
+    for (let i = 0; i < 64; i++) {
+      const t1 = (h + (rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25)) + ((e & f) ^ (~e & g)) + K256[i] + W[i]) >>> 0;
+      const t2 = ((rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22)) + ((a & b) ^ (a & c) ^ (b & c))) >>> 0;
+      h = g; g = f; f = e; e = (d + t1) >>> 0; d = c; c = b; b = a; a = (t1 + t2) >>> 0;
+    }
+    H[0] += a; H[1] += b; H[2] += c; H[3] += d; H[4] += e; H[5] += f; H[6] += g; H[7] += h;
+  }
+  return Array.from(H, (v) => v.toString(16).padStart(8, '0')).join('');
+}
+
+/** SHA-256 hex via WebCrypto (browsers on secure origins, Node >= 19 global, Node 18 node:crypto), else plain JS. */
+async function sha256Hex(bytes) {
+  let subtle = globalThis.crypto && globalThis.crypto.subtle;
+  if (!subtle && typeof process === 'object' && process.versions && process.versions.node) {
+    subtle = (await import('node:crypto')).webcrypto.subtle;
+  }
+  if (!subtle) return sha256HexSync(bytes);
+  const digest = await subtle.digest('SHA-256', bytes);
+  return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+// --------------------------------------------------------------------------------------------------------- voice
+
+/** True for a meta.json this module can play (runtime "tiny" on the Piper espeak front). */
+function isTinyMeta(meta) {
+  return !!meta && meta.runtime === 'tiny' && typeof meta.model === 'string' && !!meta.frontend
+    && meta.frontend.type === 'piper-espeak';
+}
+
+function checkMeta(meta) {
+  if (!isTinyMeta(meta)) throw new Error('tiny voice: meta.json is not a runtime "tiny" voice with a piper-espeak frontend');
+  if (!Number.isInteger(meta.model_bytes)) throw new Error('tiny voice: meta.json lacks an integer model_bytes');
+  if (typeof meta.model_sha256 !== 'string' || !/^[0-9a-f]{64}$/.test(meta.model_sha256)) {
+    throw new Error('tiny voice: meta.json lacks a model_sha256 (64 lowercase hex digits)');
+  }
+  if (!meta.frontend.phoneme_config || !meta.frontend.espeak_voice) {
+    throw new Error('tiny voice: meta.json frontend needs phoneme_config and espeak_voice');
+  }
+  if (meta.sample_rate !== undefined && meta.sample_rate !== SR) {
+    throw new Error(`tiny voice: meta.json sample_rate ${meta.sample_rate}, this synth renders ${SR} Hz`);
+  }
+  if (meta.hop !== undefined && meta.hop !== HOP) throw new Error(`tiny voice: meta.json hop ${meta.hop}, this synth uses ${HOP}`);
+}
+
+/** Cross-check meta.json against the parsed blob: a disagreement means a mixed-up or edited package. */
+function checkMetaAgainstBlob(meta, w) {
+  const bad = [];
+  if (meta.vocab_size !== undefined && meta.vocab_size !== w.vocab) bad.push(`vocab_size ${meta.vocab_size} != blob ${w.vocab}`);
+  if (meta.params !== undefined && meta.params !== w.n_weights) bad.push(`params ${meta.params} != blob ${w.n_weights}`);
+  if (meta.stored_numbers !== undefined && meta.stored_numbers !== stored_numbers(w)) {
+    bad.push(`stored_numbers ${meta.stored_numbers} != blob ${stored_numbers(w)}`);
+  }
+  const s = meta.synth;
+  if (s) {
+    for (const [k, v] of [['harm_bands', w.synth.harm_bands], ['noise_bands', w.synth.noise_bands],
+      ['noise_fft', w.synth.noise_fft], ['minphase', w.synth.minphase], ['mp_noclamp', w.synth.mp_noclamp]]) {
+      if (s[k] !== undefined && s[k] !== v) bad.push(`synth.${k} ${s[k]} != blob ${v}`);
+    }
+  }
+  if (bad.length) throw new Error(`tiny voice: meta.json disagrees with ${meta.model}: ${bad.join('; ')}`);
+}
+
+/**
+ * Build a playable tiny voice.
+ *   meta     the voice's parsed meta.json (runtime "tiny")
+ *   readFile async (fileName) -> Uint8Array, a file of the same voice folder
+ *   g2p      an instantiated snt_g2p_piper18 Emscripten module (SaanoG2PPiper18); optional if only ids are spoken
+ * The model blob is checked against meta.json's model_bytes and model_sha256 before it is parsed.
+ */
+async function loadTinyVoice({ meta, readFile, g2p = null }) {
+  checkMeta(meta);
+  if (typeof readFile !== 'function') throw new TypeError('tiny voice: readFile(fileName) is required');
+  if (g2p !== null && typeof g2p.cwrap !== 'function') throw new TypeError('tiny voice: g2p must be a snt_g2p_piper18 module');
+  const [model, cfg] = await Promise.all([readFile(meta.model), g2p ? readFile(meta.frontend.phoneme_config) : null]);
+  if (!(model instanceof Uint8Array)) throw new TypeError(`tiny voice: readFile(${meta.model}) did not return a Uint8Array`);
+  if (model.length !== meta.model_bytes) {
+    throw new Error(`tiny voice: ${meta.model} is ${model.length} bytes, meta.json says ${meta.model_bytes}`);
+  }
+  const got = await sha256Hex(model);
+  if (got !== meta.model_sha256) {
+    throw new Error(`tiny voice: ${meta.model} sha256 ${got} != meta.json ${meta.model_sha256} (corrupt or tampered package)`);
+  }
+  const weights = parse_blob(model);
+  checkMetaAgainstBlob(meta, weights);
+  const sampleRate = SR;
+
+  let front = null, setVoice = null;
+  const espeakVoice = meta.frontend.espeak_voice, slot = Number(meta.frontend.g2p_voice_slot ?? 0);
+  if (g2p) {
+    let config;
+    try { config = JSON.parse(new TextDecoder().decode(cfg)); }
+    catch (err) { throw new Error(`tiny voice: ${meta.frontend.phoneme_config} is not valid JSON (${err.message})`); }
+    if (typeof g2p._snt_g2p_init === 'function') {
+      const rc = g2p._snt_g2p_init();
+      if (rc !== 0) throw new Error(`tiny voice: snt_g2p_init failed (${rc})`);
+    }
+    setVoice = g2p.cwrap('snt_g2p_set_voice', 'number', ['string', 'number']);
+    front = createPiperFrontend({ module: g2p, config });
+  }
+
+  /** Piper's sentences of `text` -> one id array per sentence (pads removed, BOS ... EOS). */
+  function sentences(text) {
+    if (!front) throw new Error('tiny voice: loaded without a g2p module, so it can only speak phoneme ids');
+    const rc = setVoice(espeakVoice, slot); // the g2p module may be shared with other voices: select ours each time
+    if (rc !== 0) throw new Error(`tiny voice: snt_g2p_set_voice("${espeakVoice}", ${slot}) failed (${rc})`);
+    return front.sentences(text);
+  }
+
+  const engineOpts = ({ seed = DEFAULT_NANO_SEED, lengthScale = 1.0, firstChunkFrames = NANO_FIRST_CHUNK_FRAMES,
+    chunkFrames = NANO_CHUNK_FRAMES } = {}) => ({ seed, lengthScale, firstChunkFrames, chunkFrames });
+
+  /** Engine.synthesize_ids_stream: ids -> clipped Float32Array pieces. */
+  function* streamIds(ids, opts = {}) {
+    for (const piece of stream_ids(weights, ids, engineOpts(opts))) {
+      for (let i = 0; i < piece.length; i++) piece[i] = Math.min(1, Math.max(-1, piece[i]));
+      yield piece;
+    }
+  }
+
+  /** Engine.synthesize_ids: ids -> one clipped Float32Array. */
+  function synthesizeIds(ids, opts = {}) {
+    const { seed, lengthScale } = engineOpts(opts);
+    const out = synthesize_ids(weights, ids, { seed, lengthScale });
+    for (let i = 0; i < out.length; i++) out[i] = Math.min(1, Math.max(-1, out[i]));
+    return out;
+  }
+
+  /** Engine.synthesize_stream: text -> pieces, sentence by sentence ({ samples, sentence, sentences, ids }). */
+  function* stream(text, opts = {}) {
+    const all = sentences(text);
+    for (let s = 0; s < all.length; s++) {
+      for (const samples of streamIds(all[s], opts)) yield { samples, sentence: s, sentences: all.length, ids: all[s] };
+    }
+  }
+
+  /** The stream concatenated (Engine.synthesize). */
+  function synthesize(text, opts = {}) {
+    const parts = [];
+    let n = 0, ids = 0, last = -1;
+    for (const p of stream(text, opts)) {
+      parts.push(p.samples); n += p.samples.length;
+      if (p.sentence !== last) { ids += p.ids.length; last = p.sentence; }
+    }
+    const samples = new Float32Array(n);
+    let o = 0;
+    for (const p of parts) { samples.set(p, o); o += p.length; }
+    return { samples, sampleRate, phonemeCount: ids };
+  }
+
+  return { meta, sampleRate, weights, sentences, streamIds, synthesizeIds, stream, synthesize,
+    dispose() { if (front) front.dispose(); } };
+}
+
+/**
+ * Fetch a tiny voice folder (meta.json, the model blob, the Piper phoneme config) from `baseUrl` and load it.
+ * fetchImpl defaults to the global fetch (browsers, Node >= 18).
+ */
+async function loadTinyVoiceFromUrl(baseUrl, { g2p = null, fetchImpl = globalThis.fetch } = {}) {
+  if (typeof fetchImpl !== 'function') throw new TypeError('tiny voice: no fetch() available; pass fetchImpl');
+  const base = String(baseUrl).endsWith('/') ? String(baseUrl) : `${baseUrl}/`;
+  const get = async (name) => {
+    const r = await fetchImpl(base + name);
+    if (!r.ok) throw new Error(`tiny voice: fetching ${base + name} failed: HTTP ${r.status}`);
+    return new Uint8Array(await r.arrayBuffer());
+  };
+  let meta;
+  try { meta = JSON.parse(new TextDecoder().decode(await get('meta.json'))); }
+  catch (err) { throw new Error(`tiny voice: ${base}meta.json: ${err.message}`); }
+  return loadTinyVoice({ meta, g2p, readFile: get });
+}
+
+return { parse_blob, stored_numbers, roundHalfEven, durations, controls, synthesize_ids, stream_ids, sha256HexSync, sha256Hex, isTinyMeta, loadTinyVoice, loadTinyVoiceFromUrl, TinyFormatError, TINY_MAGIC, TINY_VERSION, TINY_HEADER_BYTES, N_THETA, N_OUT, FLAG_MINPHASE, FLAG_MP_NOCLAMP, MAX_FRAMES };
+})();
+
+// ===== qr/snq1.js (Ampixa/sanoTTS) =====
+const __snq1 = (() => {
+/**
+ * SNQ1 Decoder (ES module, zero dependencies)
+ * Decodes Base43 QR fragment -> SNQ1 binary -> exact standard SNT1 float16 blob (bit-identical to Python snq1.py).
+ */
+
+const SNQ1_MAGIC = "SNQ1";
+const ALPH43 = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ$*+-./:";
+const ALPH43_MAP = new Int16Array(128).fill(-1);
+for (let i = 0; i < ALPH43.length; i++) ALPH43_MAP[ALPH43.charCodeAt(i)] = i;
+
+const RANS_L = 0x10000;
+
+function base43Decode(str) {
+  const s = str.trim().toUpperCase();
+  const n = s.length;
+  const out = new Uint8Array(Math.floor(n / 3) * 2 + (n % 3 === 2 ? 1 : 0));
+  let i = 0, o = 0;
+  while (i + 2 < n) {
+    const a = ALPH43_MAP[s.charCodeAt(i)], b = ALPH43_MAP[s.charCodeAt(i + 1)], c = ALPH43_MAP[s.charCodeAt(i + 2)];
+    if (a < 0 || b < 0 || c < 0) throw new Error(`Invalid Base43 char at index ${i}`);
+    const v = a + 43 * b + 1849 * c;
+    if (v > 0xFFFF) throw new Error(`Base43 overflow at index ${i}`);
+    out[o++] = (v >>> 8) & 0xFF;
+    out[o++] = v & 0xFF;
+    i += 3;
+  }
+  if (i + 1 < n) {
+    const a = ALPH43_MAP[s.charCodeAt(i)], b = ALPH43_MAP[s.charCodeAt(i + 1)];
+    if (a < 0 || b < 0) throw new Error(`Invalid Base43 char at index ${i}`);
+    const v = a + 43 * b;
+    if (v > 0xFF) throw new Error(`Base43 tail overflow at index ${i}`);
+    out[o++] = v & 0xFF;
+  } else if (i < n) {
+    throw new Error("Truncated Base43 string");
+  }
+  return out;
+}
+
+function halfToFloat(h) {
+  const s = (h & 0x8000) ? -1 : 1;
+  const e = (h >>> 10) & 0x1F;
+  const f = h & 0x3FF;
+  if (e === 0) return s * f * 5.960464477539063e-8; // 2^-24
+  if (e === 31) return f ? NaN : s * Infinity;
+  return s * (1 + f / 1024) * Math.pow(2, e - 15);
+}
+
+const _f64 = new Float64Array(1);
+const _u32 = new Uint32Array(_f64.buffer);
+/** Exact IEEE-754 binary64 -> binary16 (round half to even, zero double-rounding, matches numpy float16 bit-for-bit). */
+function floatToHalf(val) {
+  _f64[0] = val;
+  const lo = _u32[0], hi = _u32[1];
+  const sign = (hi >>> 16) & 0x8000;
+  const exp64 = (hi >>> 20) & 0x7FF;
+  const fracHi = hi & 0xFFFFF;
+  if (exp64 === 0x7FF) return sign | 0x7C00 | ((fracHi || lo) ? 0x200 : 0);
+  if (exp64 === 0) return sign;
+  const exp16 = exp64 - 1023 + 15;
+  if (exp16 >= 31) return sign | 0x7C00;
+  if (exp16 <= 0) {
+    if (exp16 < -10) return sign;
+    const shift = 11 - exp16; // 11..21 bits to drop from 21-bit (1|fracHi)
+    const sig = 0x100000 | fracHi;
+    const mant = sig >>> shift;
+    const remHi = sig & ((1 << shift) - 1);
+    const half = 1 << (shift - 1);
+    const roundUp = (remHi > half) || (remHi === half && (lo !== 0 || (mant & 1) !== 0));
+    return sign | (mant + (roundUp ? 1 : 0));
+  }
+  const mant = fracHi >>> 10;
+  const remHi = fracHi & 0x3FF;
+  const roundUp = (remHi > 0x200) || (remHi === 0x200 && (lo !== 0 || (mant & 1) !== 0));
+  return sign | (((exp16 << 10) | mant) + (roundUp ? 1 : 0));
+}
+
+function tensorPlan(nTok, nFrm) {
+  const plan = [
+    ["emb.weight", 2, false],
+    ["proj.weight", 2, false],
+    ["proj.bias", 4, false],
+  ];
+  for (let i = 0; i < nTok; i++) {
+    plan.push(
+      [`tok.${i}.dw.weight`, 2, false],
+      [`tok.${i}.dw.bias`, 4, false],
+      [`tok.${i}.n.weight`, 4, true],
+      [`tok.${i}.n.bias`, 4, false],
+      [`tok.${i}.p1.weight`, 0, false],
+      [`tok.${i}.p1.bias`, 4, false],
+      [`tok.${i}.p2.weight`, 0, false],
+      [`tok.${i}.p2.bias`, 4, false],
+      [`tok.${i}.gamma`, 4, false],
+    );
+  }
+  plan.push(["dur.weight", 4, false], ["pos.weight", 2, false], ["pos.bias", 4, false]);
+  for (let i = 0; i < nFrm; i++) {
+    plan.push(
+      [`frm.${i}.dw.weight`, 2, false],
+      [`frm.${i}.dw.bias`, 4, false],
+      [`frm.${i}.n.weight`, 4, true],
+      [`frm.${i}.n.bias`, 4, false],
+      [`frm.${i}.p1.weight`, 1, false],
+      [`frm.${i}.p1.bias`, 4, false],
+      [`frm.${i}.p2.weight`, 1, false],
+      [`frm.${i}.p2.bias`, 4, false],
+      [`frm.${i}.gamma`, 4, false],
+    );
+  }
+  plan.push(
+    ["head.weight:0:1", 3, false],
+    ["head.weight:1:2", 3, false],
+    ["head.weight:2:42", 3, false],
+    ["head.weight:42:66", 3, false],
+  );
+  return plan;
+}
+
+function ransDecode(data, offset, groupSpecs) {
+  let pos = offset;
+  const end = data.length;
+  if (end - pos < 4) throw new Error("SNQ1 rANS stream truncated");
+  let state = (((data[pos] << 24) | (data[pos + 1] << 16) | (data[pos + 2] << 8) | data[pos + 3]) >>> 0);
+  pos += 4;
+  const out = [];
+  for (const [count, freqs] of groupSpecs) {
+    const cum = new Int32Array(freqs.length);
+    let acc = 0;
+    const lut = new Uint8Array(256);
+    for (let s = 0; s < freqs.length; s++) {
+      cum[s] = acc;
+      const f = freqs[s];
+      for (let k = 0; k < f; k++) lut[acc + k] = s;
+      acc += f;
+    }
+    if (acc !== 256) throw new Error(`Bad rANS frequency sum ${acc}`);
+    const arr = new Uint8Array(count);
+    for (let i = 0; i < count; i++) {
+      const slot = state & 0xFF;
+      const sym = lut[slot];
+      arr[i] = sym;
+      state = (freqs[sym] * (state >>> 8) + (slot - cum[sym])) >>> 0;
+      while (state < RANS_L && pos < end) {
+        state = (((state << 8) | data[pos++]) >>> 0);
+      }
+    }
+    out.push(arr);
+  }
+  return out;
+}
+
+/**
+ * Decode SNQ1 Uint8Array -> { snt1: Uint8Array, info: object, layers: array }.
+ */
+function unpackSnq1ToSnt1(u8) {
+  if (!(u8 instanceof Uint8Array)) u8 = new Uint8Array(u8);
+  const magic = String.fromCharCode(u8[0], u8[1], u8[2], u8[3]);
+  if (magic !== SNQ1_MAGIC) throw new Error(`Expected SNQ1 magic, got ${JSON.stringify(magic)}`);
+  const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+  let pos = 4;
+  const ver = u8[pos++], flags = u8[pos++];
+  if (ver !== 1) throw new Error(`Unsupported SNQ1 version ${ver}`);
+  const V = u8[pos++], e = u8[pos++], d = u8[pos++], nTok = u8[pos++], nFrm = u8[pos++];
+  const kern = u8[pos++], mult = u8[pos++], nOut = u8[pos++], hb = u8[pos++], nb = u8[pos++];
+  const thetaBits = u8[pos++];
+  const nfft = dv.getUint16(pos, true); pos += 2;
+  const maxQ = [u8[pos++], u8[pos++], u8[pos++], u8[pos++], u8[pos++]];
+
+  const maskLen = (V + 7) >> 3;
+  const activeIds = [];
+  for (let i = 0; i < V; i++) {
+    if ((u8[pos + (i >> 3)] >> (i & 7)) & 1) activeIds.push(i);
+  }
+  pos += maskLen;
+
+  // Unpack theta
+  const tNbytes = (80 * thetaBits + 7) >> 3;
+  const lv = 1 << thetaBits, tmask = lv - 1;
+  let bitbuf = 0, nbits = 0, bi = pos;
+  const theta = new Float32Array(80);
+  for (let i = 0; i < 80; i++) {
+    while (nbits < thetaBits) { bitbuf |= u8[bi++] << nbits; nbits += 8; }
+    const q = bitbuf & tmask;
+    bitbuf >>>= thetaBits; nbits -= thetaBits;
+    theta[i] = -Math.PI + ((q + 0.5) / lv) * (2.0 * Math.PI);
+  }
+  pos += tNbytes;
+
+  const durB = halfToFloat(dv.getUint16(pos, true)); pos += 2;
+  const hlo = halfToFloat(dv.getUint16(pos, true)); pos += 2;
+  const hhi = halfToFloat(dv.getUint16(pos, true)); pos += 2;
+  const headB = new Float64Array(nOut);
+  for (let i = 0; i < nOut; i++) headB[i] = hlo + (u8[pos++] / 255.0) * (hhi - hlo);
+
+  const plan = tensorPlan(nTok, nFrm);
+  const scales = new Float64Array(plan.length);
+  for (let i = 0; i < plan.length; i++) { scales[i] = halfToFloat(dv.getUint16(pos, true)); pos += 2; }
+
+  const dm = d * mult;
+  const tCount = (name) => {
+    if (name === "emb.weight") return activeIds.length * e;
+    if (name === "proj.weight") return d * e;
+    if (name === "pos.weight") return d * 3;
+    if (name.endsWith("dw.weight")) return d * kern;
+    if (name.endsWith("p1.weight")) return dm * d;
+    if (name.endsWith("p2.weight")) return d * dm;
+    if (name.endsWith("p1.bias")) return dm;
+    if (name.startsWith("head.weight:")) {
+      const [, r0, r1] = name.split(":");
+      return (Number(r1) - Number(r0)) * d;
+    }
+    return d;
+  };
+
+  const groupCounts = [0, 0, 0, 0, 0];
+  for (const [name, gid] of plan) groupCounts[gid] += tCount(name);
+
+  const groupSpecs = [];
+  const groupFreqs = [];
+  for (let gid = 0; gid < 5; gid++) {
+    const nSyms = 2 * maxQ[gid] + 1;
+    const freqs = u8.subarray(pos, pos + nSyms);
+    pos += nSyms;
+    groupSpecs.push([groupCounts[gid], freqs]);
+    groupFreqs.push(Array.from(freqs));
+  }
+  const headerAndTablesBytes = pos;
+  const decodedGroups = ransDecode(u8, pos, groupSpecs);
+
+  const gpos = [0, 0, 0, 0, 0];
+  const tensors = Object.create(null);
+  const layers = [];
+  for (let idx = 0; idx < plan.length; idx++) {
+    const [name, gid, isNw] = plan[idx];
+    const s = scales[idx];
+    const cnt = tCount(name);
+    const syms = decodedGroups[gid].subarray(gpos[gid], gpos[gid] + cnt);
+    gpos[gid] += cnt;
+    const M = maxQ[gid];
+    const vals = new Float64Array(cnt);
+    let zeros = 0, minV = Infinity, maxV = -Infinity;
+    for (let i = 0; i < cnt; i++) {
+      const q = syms[i] - M;
+      if (q === 0) zeros++;
+      let v = q * s;
+      if (isNw) v += 1.0;
+      vals[i] = v;
+      if (v < minV) minV = v;
+      if (v > maxV) maxV = v;
+    }
+    layers.push({ name, group: gid, count: cnt, levels: 2 * M + 1, scale: s, zeroPct: +(100 * zeros / cnt).toFixed(1), min: +minV.toFixed(4), max: +maxV.toFixed(4), sample: Array.from(vals.subarray(0, 6), v => +v.toFixed(4)) });
+    if (name === "emb.weight") {
+      const full = new Float64Array(V * e);
+      for (let r = 0; r < activeIds.length; r++) {
+        const dst = activeIds[r] * e, src = r * e;
+        for (let c = 0; c < e; c++) full[dst + c] = vals[src + c];
+      }
+      tensors[name] = full;
+    } else {
+      tensors[name] = vals;
+    }
+  }
+
+  // Assemble exact SNT1 float16 blob
+  const headW = new Float64Array(nOut * d);
+  let hwOff = 0;
+  for (const sliceName of ["head.weight:0:1", "head.weight:1:2", "head.weight:2:42", "head.weight:42:66"]) {
+    headW.set(tensors[sliceName], hwOff);
+    hwOff += tensors[sliceName].length;
+  }
+  const blk = ["dw.weight", "dw.bias", "n.weight", "n.bias", "p1.weight", "p1.bias", "p2.weight", "p2.bias", "gamma"];
+  const chunks = [tensors["emb.weight"], tensors["proj.weight"], tensors["proj.bias"]];
+  for (let i = 0; i < nTok; i++) for (const k of blk) chunks.push(tensors[`tok.${i}.${k}`]);
+  chunks.push(tensors["dur.weight"], Float64Array.of(durB), tensors["pos.weight"], tensors["pos.bias"]);
+  for (let i = 0; i < nFrm; i++) for (const k of blk) chunks.push(tensors[`frm.${i}.${k}`]);
+  chunks.push(headW, headB);
+
+  let nWeights = 0;
+  for (const c of chunks) nWeights += c.length;
+  const snt1 = new Uint8Array(64 + 320 + nWeights * 2);
+  const sv = new DataView(snt1.buffer);
+  snt1[0] = 83; snt1[1] = 78; snt1[2] = 84; snt1[3] = 49; // "SNT1"
+  sv.setUint16(4, 1, true); sv.setUint16(6, 64, true);
+  sv.setUint16(8, V, true); sv.setUint16(10, e, true); sv.setUint16(12, d, true);
+  sv.setUint16(14, nTok, true); sv.setUint16(16, nFrm, true); sv.setUint16(18, kern, true);
+  sv.setUint16(20, mult, true); sv.setUint16(22, nOut, true);
+  sv.setUint16(24, hb, true); sv.setUint16(26, nb, true); sv.setUint16(28, nfft, true);
+  sv.setUint16(30, flags, true); sv.setUint32(32, nWeights, true); sv.setFloat32(36, 0, true);
+  for (let i = 0; i < 80; i++) sv.setFloat32(64 + 4 * i, theta[i], true);
+  let wOff = 384;
+  for (const c of chunks) {
+    for (let i = 0; i < c.length; i++) {
+      sv.setUint16(wOff, floatToHalf(c[i]), true);
+      wOff += 2;
+    }
+  }
+  return {
+    snt1,
+    layers,
+    info: {
+      snq1Bytes: u8.length,
+      headerAndTablesBytes,
+      ransPayloadBytes: u8.length - headerAndTablesBytes,
+      snt1Bytes: snt1.length,
+      nWeights,
+      storedNumbers: nWeights + 80,
+      activePhonemes: activeIds.length,
+      vocab: V,
+      maxQ,
+      thetaBits,
+      groupFreqs,
+    },
+  };
+}
+
+return { base43Decode, halfToFloat, floatToHalf, unpackSnq1ToSnt1, SNQ1_MAGIC, ALPH43 };
+})();
+
+// ===== sgf3.js (Ampixa/sanoTTS) =====
+const __sgf3 = (() => {
+// SGF3: Zero-dependency 2,794-byte English G2P Frontend (replaces 11.6 MB espeak-ng WASM!).
+// Bit-exact match with sgf3.py -> Piper 1.8.0 en-US phoneme IDs for sanoTTS (9k, 26k, 110k).
+const RANS_L = 65536;
+const SYM_TO_IDS = {
+  b:[15], d:[17], f:[19], g:[66], h:[20], y:[22],
+  k:[23], l:[24], m:[25], n:[26], p:[28], r:[88],
+  s:[31], t:[32], v:[34], w:[35], z:[38],
+  S:[96], Z:[108], C:[32,96], J:[17,108],
+  T:[126], D:[41], N:[44], F:[92],
+  I:[21,122], e:[21], i:[74], E:[61], A:[39],
+  a:[51,122], o:[51], O:[54,122], c:[54],
+  U:[33,122], q:[33], u:[100], "^":[102], "@":[59],
+  P:[50], R:[60], "3":[62,122],
+  "1":[164], "2":[161], "4":[165], "5":[162], "6":[163],
+  x:[128], j:[119], "?":[109], ":":[122], "_":[144],
+  "'":[120], ",":[121],
+};
+const SYM_ALPHA = Object.keys(SYM_TO_IDS).sort().join("");
+const PAT_ALPHA = "#abcdefghijklmnopqrstuvwxyzYCF";
+const ACT_DEC = [0, 1, 2, -1, -2, -3];
+const PUNCT_MAP = {",":4, ".":10, "!":4, "?":11, ";":12, ":":10, "\u2014":7};
+const SIBILANT_IDS = new Set([31, 38, 96, 108]);
+const UNVOICED_IDS = new Set([19, 23, 28, 31, 32, 96, 126]);
+const VOWEL_SYMS = new Set("IeiEAaoOcUqu^@PR312456x");
+
+const ONES = ["zero","one","two","three","four","five","six","seven","eight","nine",
+              "ten","eleven","twelve","thirteen","fourteen","fifteen","sixteen","seventeen","eighteen","nineteen"];
+const TENS = ["","","twenty","thirty","forty","fifty","sixty","seventy","eighty","ninety"];
+const LETTERS = {
+  a:"ay", b:"bee", c:"see", d:"dee", e:"ee", f:"eff", g:"jee", h:"aitch",
+  i:"eye", j:"jay", k:"kay", l:"ell", m:"em", n:"en", o:"oh", p:"pee",
+  q:"kyoo", r:"are", s:"ess", t:"tee", u:"you", v:"vee", w:"double you",
+  x:"ex", y:"why", z:"zee",
+};
+const UNITS = {kb:"kilobytes", mb:"megabytes", gb:"gigabytes", hz:"hertz", khz:"kilohertz", ms:"milliseconds"};
+const ACRO_SET = new Set(["US","UK","AI","OK","TV","PC","QR","ID","UI","IO","OS","API","CPU","GPU","RAM","ROM","URL","USB","PDF","WAV","MP3"]);
+
+function intToWords(n) {
+  if (n < 0) return "minus " + intToWords(-n);
+  if (n < 20) return ONES[n];
+  if (n < 100) return TENS[Math.floor(n / 10)] + (n % 10 === 0 ? "" : " " + ONES[n % 10]);
+  if (n < 1000) return ONES[Math.floor(n / 100)] + " hundred" + (n % 100 === 0 ? "" : " " + intToWords(n % 100));
+  for (const [scale, name] of [[1000000000, "billion"], [1000000, "million"], [1000, "thousand"]]) {
+    if (n >= scale) {
+      const rem = n % scale;
+      return intToWords(Math.floor(n / scale)) + " " + name + (rem === 0 ? "" : " " + intToWords(rem));
+    }
+  }
+  return String(n);
+}
+
+function yearOrInt(s) {
+  const n = parseInt(s, 10);
+  if (s.length === 4 && n >= 1100 && n <= 2099) {
+    const hi = Math.floor(n / 100), lo = n % 100;
+    if (n >= 2000 && n <= 2009) return "two thousand" + (lo === 0 ? "" : " " + ONES[lo]);
+    if (lo === 0) return intToWords(hi) + " hundred";
+    if (lo < 10) return intToWords(hi) + " oh " + ONES[lo];
+    return intToWords(hi) + " " + intToWords(lo);
+  }
+  return intToWords(n);
+}
+
+function normalizeEnglish(text) {
+  let t = text.replace(/\u2019/g, "'").replace(/\u2013/g, ", ").replace(/\u2014/g, ", ");
+  t = t.replace(/\$(\d+(?:,\d{3})*)(?:\.(\d+))?/g, (_, a, b) =>
+    intToWords(parseInt(a.replace(/,/g, ""), 10)) +
+    (b ? " point " + [...b].map(d => ONES[+d]).join(" ") : "") + " dollars");
+  t = t.replace(/(\d+(?:\.\d+)?)%/g, "$1 percent");
+  t = t.replace(/\b(\d+(?:,\d{3})*)\.(\d+)\s*(KB|MB|GB|kHz|Hz|ms)?\b/gi, (_, a, b, u) =>
+    intToWords(parseInt(a.replace(/,/g, ""), 10)) + " point " +
+    [...b].map(d => ONES[+d]).join(" ") + (u ? " " + UNITS[u.toLowerCase()] : ""));
+  t = t.replace(/\b(\d+(?:,\d{3})*)\s*(KB|MB|GB|kHz|Hz|ms)\b/gi, (_, a, u) => a + " " + UNITS[u.toLowerCase()]);
+  t = t.replace(/\b(\d{1,3}(?:,\d{3})+)\b/g, (_, a) => intToWords(parseInt(a.replace(/,/g, ""), 10)));
+  t = t.replace(/\b(\d+)\b/g, (_, a) => yearOrInt(a));
+  t = t.replace(/\b[A-Z]{2,5}\b/g, (w) => {
+    if (ACRO_SET.has(w) || (w.length >= 2 && w.length <= 5 && !/[AEIOU]/.test(w))) {
+      return [...w].map(c => LETTERS[c.toLowerCase()]).join(" ");
+    }
+    return w;
+  });
+  return t;
+}
+
+function ransDecode(data, specs) {
+  let state = (((data[0] << 24) | (data[1] << 16) | (data[2] << 8) | data[3]) >>> 0);
+  let pos = 4;
+  const end = data.length;
+  const outs = [];
+  for (const [count, freqs] of specs) {
+    const cum = new Int32Array(freqs.length + 1);
+    for (let i = 0; i < freqs.length; i++) cum[i + 1] = cum[i] + freqs[i];
+    const lut = new Uint8Array(256);
+    for (let s = 0; s < freqs.length; s++) {
+      for (let k = cum[s]; k < cum[s + 1]; k++) lut[k] = s;
+    }
+    const arr = new Uint8Array(count);
+    for (let i = 0; i < count; i++) {
+      const slot = state & 255;
+      const sym = lut[slot];
+      arr[i] = sym;
+      state = (freqs[sym] * (state >>> 8) + (slot - cum[sym])) >>> 0;
+      while (state < RANS_L && pos < end) {
+        state = ((state << 8) | data[pos++]) >>> 0;
+      }
+    }
+    outs.push(arr);
+  }
+  return outs;
+}
+
+function decodeFt(buf, pos) {
+  const tag = buf[pos++];
+  const ns = tag & 0x7F;
+  const freqs = new Int32Array(ns);
+  if (tag & 0x80) {
+    const k = buf[pos++];
+    for (let i = 0; i < k; i++) {
+      const sym = buf[pos++], fr = buf[pos++];
+      freqs[sym] = fr;
+    }
+  } else {
+    for (let i = 0; i < ns; i++) freqs[i] = buf[pos++];
+  }
+  return [freqs, pos];
+}
+
+function orthoSpans(w) {
+  const spans = [], n = w.length;
+  let i = 0;
+  const isV = (idx) => {
+    const ch = w[idx];
+    return ch === "a" || ch === "e" || ch === "i" || ch === "o" || ch === "u" || (ch === "y" && idx > 0);
+  };
+  while (i < n) {
+    if (isV(i)) {
+      const s = i;
+      while (i < n && isV(i)) i++;
+      spans.push([s, i]);
+    } else i++;
+  }
+  if (spans.length > 1) {
+    const last = spans[spans.length - 1];
+    if (last[0] === n - 1 && last[1] === n && w[n - 1] === "e") {
+      if (!(n >= 3 && w[n - 2] === "l" && !"aeiouy".includes(w[n - 3]))) spans.pop();
+    }
+  }
+  return spans;
+}
+
+function matchPat(pad, i, lp, rp) {
+  if (lp.length) {
+    const st = i - lp.length;
+    if (st < 0) return false;
+    for (let k = 0; k < lp.length; k++) {
+      const pc = lp[k], sc = pad[st + k];
+      if (pc === "Y") { if (!"aeiouy".includes(sc)) return false; }
+      else if (pc === "C") { if (!"bcdfghjklmnpqrstvwxz".includes(sc)) return false; }
+      else if (pc === "F") { if (!"eiy".includes(sc)) return false; }
+      else if (sc !== pc) return false;
+    }
+  }
+  if (rp.length) {
+    const en = i + 1 + rp.length;
+    if (en > pad.length) return false;
+    for (let k = 0; k < rp.length; k++) {
+      const pc = rp[k], sc = pad[i + 1 + k];
+      if (pc === "Y") { if (!"aeiouy".includes(sc)) return false; }
+      else if (pc === "C") { if (!"bcdfghjklmnpqrstvwxz".includes(sc)) return false; }
+      else if (pc === "F") { if (!"eiy".includes(sc)) return false; }
+      else if (sc !== pc) return false;
+    }
+  }
+  return true;
+}
+
+class SGF3Frontend {
+  constructor(bytes) {
+    const u8 = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+    const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+    const magic = String.fromCharCode(u8[0], u8[1], u8[2], u8[3]);
+    if (magic !== "SGF3") throw new Error("Bad SGF3 magic: " + magic);
+    const n_voc = u8[4], n_fv = u8[5], n_st = u8[6];
+    const n_rules = dv.getUint16(7, true), n_chars = dv.getUint16(9, true),
+          n_syms = dv.getUint16(11, true), n_ints = dv.getUint16(13, true),
+          n_exc = dv.getUint16(15, true), len_rans = dv.getUint16(17, true);
+    let pos = 19;
+    const flagVocab = u8.slice(pos, pos + n_fv); pos += n_fv;
+    const rCounts = u8.slice(pos, pos + 26); pos += 26;
+    const stMeta = u8.slice(pos, pos + 2 * n_st); pos += 2 * n_st;
+    const freqsList = [];
+    for (let i = 0; i < 5; i++) {
+      const [fr, np] = decodeFt(u8, pos);
+      freqsList.push(fr); pos = np;
+    }
+    const ransB = u8.slice(pos, pos + len_rans); pos += len_rans;
+    if (pos !== u8.length) throw new Error("Trailing SGF3 bytes: " + (u8.length - pos));
+
+    const lens = [n_rules, 26 + n_rules, n_chars, n_syms, n_ints];
+    const [sFlags, sOuts, sChars, sSyms, sInts] = ransDecode(ransB, lens.map((l, i) => [l, freqsList[i]]));
+
+    let ic = 0, isy = 0, ii = 0;
+    const vocab = [];
+    for (let k = 0; k < n_voc; k++) {
+      const L = sInts[ii++];
+      let s = "";
+      for (let j = 0; j < L; j++) s += SYM_ALPHA[sSyms[isy + j]];
+      isy += L; vocab.push(s);
+    }
+    this.defaults = {};
+    for (let k = 0; k < 26; k++) this.defaults[String.fromCharCode(97 + k)] = vocab[sOuts[k]];
+    this.rules = {};
+    let ri = 0;
+    for (let k = 0; k < 26; k++) {
+      const ch = String.fromCharCode(97 + k), lst = [];
+      for (let r = 0; r < rCounts[k]; r++) {
+        const fv = flagVocab[sFlags[ri]], oid = sOuts[26 + ri++];
+        const sc = (fv >> 6) & 3, ll = (fv >> 3) & 7, lr = fv & 7;
+        let lp = "", rp = "";
+        for (let j = 0; j < ll; j++) lp += PAT_ALPHA[sChars[ic + j]]; ic += ll;
+        for (let j = 0; j < lr; j++) rp += PAT_ALPHA[sChars[ic + j]]; ic += lr;
+        lst.push([sc, lp, rp, vocab[oid]]);
+      }
+      this.rules[ch] = lst;
+    }
+    this.stress = [];
+    for (let k = 0; k < n_st; k++) {
+      const b0 = stMeta[2 * k], b1 = stMeta[2 * k + 1];
+      const kind = b0 & 7, act = ACT_DEC[(b0 >> 3) & 7];
+      if (kind === 0) this.stress.push([0, b1, "", act]);
+      else if (kind === 1 || kind === 2) {
+        let s = ""; for (let j = 0; j < b1; j++) s += PAT_ALPHA[sChars[ic + j]]; ic += b1;
+        this.stress.push([kind, 0, s, act]);
+      } else {
+        const nReq = b1 >> 4, sl = b1 & 15;
+        let s = ""; for (let j = 0; j < sl; j++) s += PAT_ALPHA[sChars[ic + j]]; ic += sl;
+        this.stress.push([kind, nReq, s, act]);
+      }
+    }
+    this.exc = new Map();
+    let prev = "";
+    for (let k = 0; k < n_exc; k++) {
+      const p = sInts[ii], sl = sInts[ii + 1], pl = sInts[ii + 2]; ii += 3;
+      let suf = "", ph = "";
+      for (let j = 0; j < sl; j++) suf += PAT_ALPHA[sChars[ic + j]]; ic += sl;
+      for (let j = 0; j < pl; j++) ph += SYM_ALPHA[sSyms[isy + j]]; isy += pl;
+      const w = prev.slice(0, p) + suf;
+      this.exc.set(w, ph); prev = w;
+    }
+  }
+
+  _symsToIds(s) {
+    const out = [];
+    for (let i = 0; i < s.length; i++) {
+      const v = SYM_TO_IDS[s[i]];
+      if (v) for (let j = 0; j < v.length; j++) out.push(v[j]);
+    }
+    return out;
+  }
+
+  _predStress(w, spans) {
+    const ns = spans.length;
+    if (ns <= 1) return ns - 1;
+    for (const [kind, nReq, s, act] of this.stress) {
+      let ok = false;
+      if (kind === 0) ok = (Math.min(ns, 5) === nReq);
+      else if (kind === 1) ok = (w.length > s.length && w.endsWith(s));
+      else if (kind === 2) ok = (w.length > s.length + 2 && w.startsWith(s));
+      else if (kind === 3) ok = (Math.min(ns, 4) === nReq && w.length > s.length && w.endsWith(s));
+      else if (kind === 4) ok = (Math.min(ns, 4) === nReq && w.length > s.length + 2 && w.startsWith(s));
+      if (ok) return act >= 0 ? Math.min(act, ns - 1) : Math.max(0, ns + act);
+    }
+    return 0;
+  }
+
+  _predRules(w) {
+    const pad = "#" + w + "#";
+    const spans = orthoSpans(w);
+    const si = this._predStress(w, spans);
+    const sflags = new Uint8Array(w.length);
+    if (si >= 0 && si < spans.length) {
+      for (let j = spans[si][0]; j < spans[si][1]; j++) sflags[j] = 1;
+    }
+    const chunks = [];
+    for (let i = 1; i <= w.length; i++) {
+      const ch = pad[i], isStr = sflags[i - 1];
+      let out = this.defaults[ch] || "";
+      const lst = this.rules[ch] || [];
+      for (let r = 0; r < lst.length; r++) {
+        const [sc, lp, rp, tgt] = lst[r];
+        if (sc === 1 && !isStr) continue;
+        if (sc === 2 && isStr) continue;
+        if (matchPat(pad, i, lp, rp)) { out = tgt; break; }
+      }
+      chunks.push(out);
+    }
+    for (let j = 1; j < w.length; j++) {
+      if (w[j - 1] === "c" && w[j] === "h" && !chunks[j - 1] && !chunks[j]) chunks[j] = "C";
+    }
+    const hasVowel = (ck) => { for (let i = 0; i < ck.length; i++) if (VOWEL_SYMS.has(ck[i])) return true; return false; };
+    let sPos = -1;
+    if (si >= 0 && si < spans.length) {
+      for (let j = spans[si][0]; j < spans[si][1]; j++) if (hasVowel(chunks[j])) { sPos = j; break; }
+    }
+    if (sPos === -1) {
+      for (let j = 0; j < chunks.length; j++) if (hasVowel(chunks[j])) { sPos = j; break; }
+    }
+    let res = "";
+    for (let j = 0; j < chunks.length; j++) {
+      if (!chunks[j]) continue;
+      if (j === sPos) res += "'";
+      res += chunks[j];
+    }
+    return this._symsToIds(res);
+  }
+
+  wordToIds(w) {
+    const exc = this.exc;
+    if (w === "kyoo") return this._symsToIds("ky'U");
+    if (exc.has(w)) return this._symsToIds(exc.get(w));
+    if (w.endsWith("'s") && w.length > 2) {
+      const b = this.wordToIds(w.slice(0, -2));
+      const last = b.length ? b[b.length - 1] : 0;
+      return b.concat(SIBILANT_IDS.has(last) ? [128, 38] : (UNVOICED_IDS.has(last) ? [31] : [38]));
+    }
+    if (w.endsWith("n't") && w.length > 3) {
+      const stem = w.slice(0, -3);
+      if (stem === "wo") return this._symsToIds("w'2nt");
+      if (stem === "ca") return this._symsToIds("k'Ant");
+      if (stem === "do") return this._symsToIds("d'2nt");
+      return this.wordToIds(stem).concat([26, 32]);
+    }
+    for (const [suf, add] of [["'re",[60]], ["'ve",[34]], ["'ll",[24]], ["'d",[17]], ["'m",[25]]]) {
+      if (w.endsWith(suf) && w.length > suf.length) return this.wordToIds(w.slice(0, -suf.length)).concat(add);
+    }
+    const wc = w.replace(/[^a-z]/g, "");
+    if (!wc) return [];
+    if (exc.has(wc)) return this._symsToIds(exc.get(wc));
+    if (wc.endsWith("s") && wc.length > 3 && exc.has(wc.slice(0, -1))) {
+      const b = this._symsToIds(exc.get(wc.slice(0, -1)));
+      const last = b.length ? b[b.length - 1] : 0;
+      return b.concat(SIBILANT_IDS.has(last) ? [128, 38] : (UNVOICED_IDS.has(last) ? [31] : [38]));
+    }
+    if (wc.endsWith("ed") && wc.length > 4) {
+      const stem = exc.has(wc.slice(0, -2)) ? wc.slice(0, -2) : (exc.has(wc.slice(0, -1)) ? wc.slice(0, -1) : null);
+      if (stem) {
+        const b = this._symsToIds(exc.get(stem));
+        const last = b.length ? b[b.length - 1] : 0;
+        return b.concat((last === 17 || last === 32) ? [128, 17] : (UNVOICED_IDS.has(last) ? [32] : [17]));
+      }
+    }
+    if (wc.endsWith("ing") && wc.length > 5) {
+      const s0 = wc.slice(0, -3);
+      const stem = exc.has(s0) ? s0 : (exc.has(s0 + "e") ? s0 + "e" : null);
+      if (stem) return this._symsToIds(exc.get(stem)).concat([74, 44]);
+    }
+    if (wc.endsWith("es") && wc.length >= 5 && !"aeiouysxzch".includes(wc[wc.length - 3]) && "aeiouy".includes(wc[wc.length - 4])) {
+      const b = this._predRules(wc.slice(0, -1));
+      const last = b.length ? b[b.length - 1] : 0;
+      return b.concat(SIBILANT_IDS.has(last) ? [128, 38] : (UNVOICED_IDS.has(last) ? [31] : [38]));
+    }
+    return this._predRules(wc);
+  }
+
+  textToIds(text, normalize = true) {
+    if (normalize) text = normalizeEnglish(text);
+    const ids = [1];
+    const re = /[A-Za-z]+(?:'[A-Za-z]+)?|[.,!?;:]/g;
+    let m;
+    while ((m = re.exec(text)) !== null) {
+      const tok = m[0];
+      if (tok in PUNCT_MAP) ids.push(PUNCT_MAP[tok]);
+      else {
+        if (ids.length > 1 && ids[ids.length - 1] !== 3) ids.push(3);
+        const wids = this.wordToIds(tok.toLowerCase());
+        for (let i = 0; i < wids.length; i++) ids.push(wids[i]);
+      }
+    }
+    ids.push(2);
+    return ids;
+  }
+}
+
+return { normalizeEnglish, SGF3Frontend };
+})();
+
+const VOICE_QR_TEXT = "HTTPS://AMPIXA.COM/Q#/MBGAB160K:M.D31C0L70UN5ZN0:B0:H01:0LC43JZ2+UBPAAU0H00FABUWHUB1/500U8C$0LU5P3DI7KJQTP51HTC7MLCXIWVG+8HDIKX+MDALIOGW8EOWEAQE/GCPSGPI8IBS2B96BWF5Q/JOLIPWPO4LNISMAAMFGM6YMJNL*:KGGM1.M4GM3DK9KJB3K.$6NNF*-NNBQ53S5.RDZQ2DPLBQVBQVBQ:*OK5QXTP9*C8171U5RA5$J6Q65OX57V5D/6$$5SZ6H75B*5UJ69057N5A56X:6+P5UZ6/F5J+5/663C6EW5DH6$Q5V76/36G17066D:6C46DN6JA67.59M6/I6.27D*6Q57PH69-6HZ4ST6O27/F6WT1*.FXA1051-G7P18:/0:41J+3J$9G-2*A1*H0-B09O0Z$575AW/0:50*H0400000000U/0Q00200T-6IU4UE7A14/N0/50VZ0000/50N00G87$F8X0T.3WBKWO2BVEED0OY41*JYTZ8ZB38R7CXO1XK52Y+CSRC06VSRY3TLS$HO9+6R7JQ358RUWFWK:AYF37LTSEK$7T/2Y-7UIYR-HCWTMLXCXFP:G5-HWIDAF/82JE9U2-Z19Q1Z5WG-9EMKRTC1SXPVSTAR2+MRP6EKAPHB:7KIU2R2WPDAB80B/1D4C0:K:G8WW0E7GTRQEA4R*K-L1U5FG.4$86/QT8E9MGN31H9.X5E3$$3NGBB:9608NWKR1NMNYSKUJO56*S2SLS2G1/MKVGGYR/72N4EX59RF3LCWWXJ4FRVJ01UT9E2Y:2+86OAKOZX59I.WV3TS23VUK8$IKUZ0VMV2JT6R6AMQT4QQQ8P-MBQF10XAIEQ2KY5ZM89.7P7.JAX0CT26T39JOM/O4N6E1UM$AX25*RPIQNW6SR$485M9.KDB2RGI.P0B.LEKX4S6$0DF*BDUKOQ1ECXBYV//JU3CNRL2AD+5WZU53XJZCTHT2F0LGVTNST6DKSA4:T74.E7P5T8GP9M/71FO4GPET*V-XUDLW8VK59FTA9D6KA9LY83BUS1ORU+Y5-DRC8PW7C1QZ8RMXW$CF:+KPQX/8J8Q08R7CYXZ6AMU61DEYWPPPX4*NVEE242/LL3.NX:31EXZ/R/B3FEAZF49.MO28-$0FB6PEO/8L/KG1JLJ-V$20TOT0PLDYRYRULDT5+BDFQZ9TD+UWWIJ744:4/5HA4XI0QE67HMC-6B:DQ19QT573Y39FLIJ2L5U07VU+NMPLAEFH7RT-I2LWVTC+BTGMR-842TD-NSA3QQV7OKHS/SET3OM09W4EMM8NUW5GUSPW8DNJEWIB88PBOI/DMFLNGUNVRQRMGZAWZUW/M2670H-1LDA3:CS6G73M1$2::1ETIOJA$1TB+KOG2/KKCPPJDQD*K57N9SDPEDTNLUM3KWT$FI70NM6GNQHPYHORCXS7RMLL.N5XEBP4*H6B1H7I71PAWPWMLMHYMI5Z0HWN2OJ31/K64RBS$T2J1AJ7N+N.S6S54H:A-5KKQ73XNIPK2:NNNG-$UE$3667+SD5E2J1JH5U9IMI99WWSTI0XAVETUTQFX7RIKIRV419JQ*4/J81N4BLDUY7IUUINVWIBKOG-8FU1GJ7F3TCSBHATD1WEC*N:OTLFD7EI4G8969F0H0HUUWDLTRFKQ8MP8QMNH6+$WXISD$O$PMSISVMW.*J2.LFE4H104*W7X4R3GZMOONSDDA95QPOFL9C*0NP$VGX07OJG*U976XVN:7VLL7Y/LTWK-OKBPX/RK*BMIKQHVWL0S+JPEIJPAP7JF3JNVQUU-R3:JDR7VZO9YQKMPOMYA4NEW2P481VPZAX5.D4/BC:52P6P-D86ZYX4XPDIKYZ37N6Y2I66FWSK3J+SVZ3D9BCQYZA6L+GO4ZZRIJ$U$2MZ3C+VT4MLJ+RY2N2CW6.1:0Z7KL32L223AUUVS6T86WHDX$M8*H/Q8UBYMHSYU93+PSLGOETEJFH/5:7PMTQ++GN5GUF4GYM/716*PMSG6JG987$PF/E83AXJPEE+L6+1F4CV720SV9LR2TECJEN+LHR31B080UELYMK2B4NRLBN8QW6T6EE81XUDJS7OHTCUQ6XPQVMH**9X80CPY4BNX9H085M60JIQV5PP20QQ0UKIRE66.SD/BYN6/51D93P*VUP7241:Z33QH$5EC.3T3P$TJGO68+1+59O+G2NRCB2B*JY380NFAKLCC8H.T23NV-R:+Y3654$WTTIBVUHGP:22/J90JKP/HJLYO*F83J+NG3GCR*47BAHXHWLSQ0BIN8-Q0YL37X9LUDJ69-GVX/6SCMW.JUF5WMAA188J8*50$37-6SQHKXTKT4YTGZITKS0QXZ7AXLGCX6.PL668AP/9W5RF80M$0880ETJVF968$UJ:W6IFBWBH5PJ$FHCE2XYL-CH.Y8MDSNOW43WJNO7SF$IT3Y0WLCL3MTG8AQ/WJUTG+PH3:5KPD7S5JD960W1FI30T78MFQ53/HFIU3CATCKP1FHO7K/3KIPKXL*MVIJ6HJTLKI:HDV:C/5BXCHO4O1JPRF9-NP.ANBTD4NBNRI:5GLUK2BL5F7V$TYP48YMSHF$TMZ$W4:CF-2$HYJ41EK3GXN5/0W62GMXQ.RXCMUGW4XS1I9B8ZFT5DV3OO2MZEX/RJE27UBLMXC.F15DM4N8CYUYQ1QUI+O1H0RT5$L56ZV4X23RV2FMD1TK14KCPAXJ1OFCXY:PLY8A1SX0QL+TOEBDRIF..JYWP:6LT74*9FWDZLGH2RW6FUJJF*P6SEZVEW+U5I5BWT8.797.0+GX-F92$B0+R4CUGDR6XCYCG-TOZJCK$K:R4+2998JIDHBEL0Q2H7QKAJUMMQKS6ADSBOJNQW.MDDBF*VM8Q:3O2G6NNA7HL*R3A.HM4QU$WV.VGT34PT:1QF2UUFNQ57VF6M8O0UGRTBZ/2CIKRL6U-VV$CTTQWYJDM7FQ3XIR$XP4+CT56YOAP+6T:E$IA6UHPPGJ2Z4N65T4E-Q+BOM6POCY22WH*DQA5JU1VBV*5P$EMDV2ZNPY.QRZR/35SBI2F9500SEYCFKW03*+WM$0VRXN0MOG1H+P8YFRF2I1Z$IB98HK-JA2V4F6S1F$J8Q8E-I9*V8M8A:29RFCIGFT:N/RAV+7:-WWEE4AY7U0JSQNDQ1+XF:0VMKO8K3A6P227-30$2$CDA1PKDWVKG/H1K7D1R5MB2GWXRDHMAQ-F1E$FM$IKUN*8D9IJ8UQF5U2$E/PCZOT/AJXL3AUFWP1X4QGOJ8KQ7VBUZCUACA+81Y6UILPQRK0W/Z9RQ9FX69Y2$0OU15KMDJ6K8153X9LYURWU2R8T$GIHTFRSKRSWPBX0I-JEOSQG:W*B7KTH-SSS1L7-L:*V1Z32323MQO:FO6IG6VO-IB25LX1ARUJCP64CK9X6PE/8PEEX-QQC/U$H0*B07YFOF045VQVGS0V.BWRPL230WJX0YN$LD:$BVC6/6JSNBBSX/RS9MLG0HX+JI8QI6OEBM01A88SXY7BOS*8WT7MUV8FQ1HXIG-2Z654X0ZVQ+94QJN3XWK-V5:XWW0X6WTY73WD4ZRXK9NIG3N7YKR+P59CWX.RBJMLAI$X37LCYZ2XGBHLOTX4G*818QWO29OBJ852NSN-Q5SW-BK1:C9UM5QW+FP-2BRQK*LC8Q5I+2W3WR6CPC5:CYM0TQ/A72P72KVVN1BTIAYDF92LOXBG+CQ4-52NK/*S*TWU4UDUEEDUQQQIHD8XANQYOU1C$W5ER5.B.JC1BZ5XK5NC:/WN$YGVEHIFZ0XTU58CS/VA0BC/LNF.QW9H8NG-3948B9.A951Y/9+S83H3G906JJICNPV9UY88VDP-K/9W-TU$CU*YR2BVG5XRK1HFWEM3B/FCGU57MYTD+1J$D4XY6ZG18M27M6ZYGLA580IP60OR8EWHICNAYPS-HWMROSV2/I+*XWBQHEYTZX$BXH.D.FQ*-7P52O09QIW+VELIIX5J6PIA+CNKMP39O/RNATZZQC/B3PLU.3B8JMNGGGK3ZN$6LP*F/.I+4T5AZO7XBHRW+T-7Y7SW0ETFGIV/S+Z5VSW0ZHDG3:WWGFEZITBO7-2KMZS.1VH*67Z7/XHZ9DVBJQCRGKJFW2NMJH.26SW0IQS3W4:QVWXB5";
+const G2P_QR_TEXT = "HTTPS://AMPIXA.COM/Q#YMB.U9/78DJ4MG0X.0PK0EG0P30ZA1+K09:I:59XG2S70PD1XDA82A:71S+IZ92D6K$19UP0Y+8E60JC19I0DR3100RA1Z/1*H0::4V+3B008C0*C0ZO0+69ZI0.B06I0P37PO0-H04I03I06C0TC0AO07C0U69TC04I06C0*C0RI04I0TC04I0TC0*C06C0*C0TC0TC07C0J.6QC0KL2EL24C0O:4NC0OU0V/0/H0DC0$T0A60YT0.H0/B0/B0J78260XC00C07600C0060OG12I0ZZ00602602C0Z/0.H0QA1XZ0$/02C0.H0-H0860/B0.B0$/0+H0S41ZT0+H0-H0+64CF2WG1.J3$/0G.16I01$0H32HC0T32UA1*N0$N0$/0970Y*3$T0-N0+H0100PM11C0V/0V/0:B0.N0/B0ZT0$N0/H03C0.N0:B0QG1$/02U0400A00XG11C0*T0.N0DX2RNAIW3NX2SM1+H0-B0000000000000R47451346*R7N89XJJC5L-1Q9W4JH2$M10WQUV2X70$165Q1+U9-R2VYTI$F9$QAGG9ZONRK04HC9FRFVWQCE80BCQDKC/A6DC8YJ4-6MWW3FGXS7PNF04HC79LW.AAL7*V4V97DI4B5UPSURUG+7YTGG1ADKKIHORV1WOA0N4VRMMTIL27I3NYFIM85F7$0XQ5DP02J994CY85C2YVQN$G47E6Z$PAMA:*F*8PF/3MK1DUAL6AV$IEUYWZY$HEL7Q/34*+H$YDJA6TCKRSC2KVP9C/.X-1TRZIYTKG*WACXICXMYM3MM*OWGBHJPO4:FTI3GME1EV62A+0WUSRHOV+HLS:1A+AH83J62MIE6V01F5P48WA22BBJW8GQ8T.MG67XF4DH9+VE899$1S+TQBBH7YR3AZA00:Y1YR7FV8I*9KOAQI139DM6FJOF100FMG6*H.EI699P6BPAJH7JXJITAJDCI0H3RIIJI0.11.5IGE4PKG3X2WI5RIBK25L/GJF2YF2NN1V$4Q+3MDEP7EFF3T/JT3KOOKEAM5GMPGKTCK7M4S-LZ+NKNO2BBF:BT4KB1KYKNXONN$BAB8W99CAOWOBGEL/XBA33IO5V+7WL7YQ7L.OA86A86YDQ7O3-67HF7L1RB7S+H8JQOKEOHMRM$LP8OAB88OLL:L4KS-HNHKSOG436SKGILKR-F5:7TLKRQPQ:+HWS3HD4Y6P.VO/VOI9PH:O83F7OHEUG:-T7AH/6URFHQJHHTV9*J71CKNVBM5/$E:-E0361:B0.T6QTR0IVG5Y4WXAN49NY4WFJCJSWCDCY/M1FN+TM435JFQOQDK9Q*2D7RDID5OJDW8D*GG3$DYWDU$QIFXMFX*8BYGX-AEXS6155RJYBYEJ*U6$VM/4ESE0$B2VUSJ4X5V6.X:UA17Z*73$.Y0KHSZ588Z7LSM3SNSI$0J8Z5TSD-O1AVQ6*T24FT8J*JSO1ZC053KW5JSMEYPMAZ06-BIHTD3-MCTLEVPTY6+.GK-Y:MN5JNA.D6+5QPEME1CDHYZDV$3P7J34EMYOCUGJYM6*M2-FMKGPBOJE1VAYXE13W7/14$:4LZCROWS8CK8KP*DX3K06FQ3F8AR8*8D+87+8CP0LQ2KZR*S30GOTV9V:GOU6S6M0L4/-0QZNIOOSDAGXG4RD2KXYK19ZW43POWMBF2QH10TJ:.WXY4DY0ABDFJAPN2AIWR1C+DOXIR*3P4WY9DBG.LNA1M+XIARUQOW+3EF4F+Y533LXOP+YMV1FFCV+8-WYT6DLMUBGZ1:KKE9T40N3PC$YYRS.QRZ-RRZ0/8SKDWD3AH1MJ4T4AM6:T0XWU3J06IZC3-/CQUV*UXK88VJ6057PL7E0IVYV7AX3:AGQQBM91ZB/55UHSC/K6:K2OSV5A.ZADL9R3U.08NUX9AOZDCC9KQXY-:XEYFMRXYXYB3V0MFXX8ZP08/J7*2TIU5BBC*421HZ5F:0U*GH5MIEDC9HBJ8WJMX874-8D6GHTWAW.MH95*1OOUHSQLPX9CF6-QQ8UKQHOC8ML1DMCH/.5SY9H-V5HF/.H-DTKAYV$Q:QF9M1*QY-5PCA1.D02.L8IG4TUPDAW79USLV95.N9S:1T2UZBD37AZN1:0U1PCW89ZS2YRV0V051LX$9IFL54YYUQYNUFEM$JU6SE:6TB29N49./2-WCM:LMLFSDYLBSFY8WRX4AJ/$3OS2.AESO31$8L$OI-FO+8MLUQHRV.WQ1Y-NX4TNODEMC25VB-CSB0STZE-RHC$A-GA/4K$1IFIM/007UEM$OX2Y0NTQ*3A*XWTGEKP.PSS0Y6OPZ*J:D10L2IESRGK8X3I.A+Y51RYH3Z46SP4IAZIT7SQ1K*J7$C72:3IC93+5-AUP/W42EB2M/4PAXLS-D2BAAXWM/2P7IEEL*ULAO5TIHV1K8U2F+RDSK$KR8LR3DC$GCYDJRW61K7:8A/EURGRGS5XN2H3433WQ/W/6RML4YB8IG8PKBLF9FUCDOE.DQ+XG02J5TOTITF6E697YDJY5QVJQ$8J-RGPNTI3A.CN:N8ZW924UKLV8CRT-HNIS7UOW-N4Z7UZJ:G6P4VCZHMGT*:B1G3H5686OZFQ:5QSEN1B7+0I$+UUZLQ$1FFI16S+$AAQ3IHONWWV2IOXH2GLFKC0*GBGUBCIZ3DT2HZR2C7L:N5CGPHJDQDSVV4P7XUI30K5XINB3MBDO3GL6R9FXU7OEIPRN77H-N3AUSB8H52IDT.G70V7+DV$NFJNK1OT4/81Y5C/L2GNYDGELRMHW4NCGW1.*ERLEXNHFBB+.K9+K+PEBWLZSB2UCXW3ZNVW3VFY3DJ7FZ6C*P64MH2Q*Z2H.WQ33Z78:M76BC6ZUVDA-9E$8IGWN$UKZZCT-PS.R3KG6ANAZYXW4W3IIW4+QMDMMH.CR$EM5A9UM.37PC6A6WZX5.KB5HY.3W2RKGZ27+HBYD7.8YHP44N9AUCLKYZPB.0UZUQ*1*$D0:6:0OT*C:4OSMDAA3REP8-CJ/8X.DYSG3B4CLJ*03YE7Q4T-HZUD2Z59B8932V-TDM.4GWH+/DTFDG:DI+4+PHP.UVUB$NN4IP$VN*JHWSLUHCQ.C72Y831771XJHR-YWLTJJGDKCW$OI/87HHUNE87T249$CL0ZBY8U6/PNHNMLN-ITJAVF$8IO4JRNH.STZO/QI.$AI+XM2BKBEV7Z:42TLEV*18LCK:QZD23-XHEBV3U:YJOCP1TJRFHR.J:XF9DUDV3L.J:4OLYJ.VIXVS/FDUQS7GKTCAK:BDJ6B738C1T-KFLIGB9GHCGN5:LM+44B0L+YTVCKWBML8E97L6V201KD3N4B3FCLGLEX*4WYQF:Q74M/$U1*LHD2LWC7RC0L1OQC3HHSP2-F6:7OH09Y6P-K4:-OL6N6BP$WYN58EKYXNLS7BJ+8-9R08Q7*LL$LLV20L1.-6RD83H8/.5KTWXIKX02-18-*PH*PXOG0E68XJYPRJSEM*LV1WYJRO2CF.B2JO$Y8HA8I585+BLPS8E2$:R853NMR1IWWTI6RSX*BESBWARW$A$NIQDN00ZRSNRD5FRS:Z1:.RLP2.WXQR56WS6TEORT/FWDIO0KU6ETP65IRJTOGRAU$JUB2TTV7.K7$HD1JC5SAXKW04G6WVKMT1+92V9CF3QHB0EBN-3G5A+O2I9VLPPW14P6F$F1J1VAH83XF+BI7TUH01Q*VSM0-3J3/B3FVPRFPSF$KGC+H6BY3FQ$$X.OY:7LU+T.BJPWR1TPGMUKZYNIF*VFKUJRRX+BXXS5XPGN24*MQNDX0F1M5X/Y0O90K5M770R1RZN50P5JH6TA7H051Q3RM2DVBTGU0M5/EX7UB/TFQTQUQD66E6PKK.BX99OD4+$VQWAC35DCK8$F*DXJDWAA2JYC1IVNC8DSAF4J99KIG30Y264PT8O-+LMMS3OM$SP+VR/CXX3HQ.I-A1QC4OPA:88812A:O4L69NI*5I:*HQ2EO/WKAO5UJIR03E15NR1OYMX0:ZXFV4DTF**BPZ3V1HNMGUVD-Y50M7EVT/1466M+V3GPJ77X2CBPTDXPN::83/I+2E1UX7V2.08GO9PGZF6BQ0K9CLH$FQUT4EU*259SCL4YB8LKFOVAQDGZAVI89T3ADD0FXPHMTM*5U15";
+const EXPECTED = {
+  snq1: "9159ef7b08205096f17a935fba96da8ab4bfd9dc6f9aa1a8055e1b637da70bbe",
+  snt1: "cb102ca85ebd695099e3c3780ee01c9bc79cf53c838fd51308c1d984c394419c",
+  sgf3: "208cbaaa104f03358862d1ac6be46d5d214414eeaa77eedf8875e3b7c45ca6c4",
+};
+const $ = (id) => document.getElementById(id);
+let weights = null, frontend = null, lastSamples = null;
+
+function init() {
+  const snq1 = __snq1.base43Decode(VOICE_QR_TEXT.split("#")[1]);
+  const sgf3 = __snq1.base43Decode(G2P_QR_TEXT.split("#")[1]);
+  const { snt1, info } = __snq1.unpackSnq1ToSnt1(snq1);
+  weights = __tiny_voice.parse_blob(snt1);
+  frontend = new __sgf3.SGF3Frontend(sgf3);
+  const shaQ = __tiny_voice.sha256HexSync(snq1);
+  const shaT = __tiny_voice.sha256HexSync(snt1);
+  const shaG = __tiny_voice.sha256HexSync(sgf3);
+  const ok = shaQ === EXPECTED.snq1 && shaT === EXPECTED.snt1 && shaG === EXPECTED.sgf3;
+  $("status").textContent =
+    `声QR: SNQ1 ${snq1.length.toLocaleString()} B → SNT1 ${snt1.length.toLocaleString()} B` +
+    `（${info.nWeights.toLocaleString()} weights + 80 phases, 有効音素 ${info.activePhonemes}/${info.vocab}）\n` +
+    `発音QR: SGF3 ${sgf3.length.toLocaleString()} B\n` +
+    `SHA-256 照合: ${ok ? "一致 ✓（公式READMEの値と同一）" : "不一致 ✗"}\n` +
+    `SNQ1 ${shaQ}\nSNT1 ${shaT}\nSGF3 ${shaG}`;
+  if (!ok) $("speak").disabled = true;
+}
+
+function synthesize(text) {
+  const sents = (text.match(/[^.!?]+[.!?]*/g) || [text]).map(s => s.trim()).filter(Boolean);
+  const segIds = sents.map(s => frontend.textToIds(s, true)).filter(ids => ids.length > 2);
+  if (!segIds.length) throw new Error("音素に変換できませんでした");
+  const pause = new Float32Array(2800);
+  const parts = []; let phones = 0;
+  segIds.forEach((ids, i) => {
+    phones += ids.length;
+    const y = __tiny_voice.synthesize_ids(weights, ids, { seed: 7 });
+    for (let j = 0; j < y.length; j++) y[j] = Math.max(-1, Math.min(1, y[j]));
+    parts.push(y);
+    if (i + 1 < segIds.length) parts.push(pause);
+  });
+  const out = new Float32Array(parts.reduce((a, p) => a + p.length, 0));
+  let off = 0; for (const p of parts) { out.set(p, off); off += p.length; }
+  return { samples: out, phones };
+}
+
+let audioCtx = null;
+async function speak() {
+  const text = $("text").value.trim();
+  if (!text) return;
+  $("speak").disabled = true;
+  try {
+    const t0 = performance.now();
+    const { samples, phones } = synthesize(text);
+    const ms = performance.now() - t0;
+    lastSamples = samples; $("wav").disabled = false;
+    drawWave(samples);
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    await audioCtx.resume();
+    const buf = audioCtx.createBuffer(1, samples.length, 24000);
+    buf.copyToChannel(samples, 0);
+    const src = audioCtx.createBufferSource();
+    src.buffer = buf; src.connect(audioCtx.destination); src.start();
+    $("status").textContent =
+      `読み上げ中: ${(samples.length / 24000).toFixed(2)}秒 @24kHz / 音素 ${phones} / 合成 ${ms.toFixed(0)} ms（モデル本来の声、speechSynthesis不使用）`;
+  } catch (e) {
+    $("status").textContent = "エラー: " + e.message;
+  } finally { $("speak").disabled = false; }
+}
+
+function drawWave(samples) {
+  const c = $("wave"), ctx = c.getContext("2d");
+  ctx.clearRect(0, 0, c.width, c.height);
+  ctx.strokeStyle = "#14532d"; ctx.beginPath();
+  const step = Math.max(1, Math.floor(samples.length / c.width));
+  for (let x = 0; x < c.width; x++) {
+    let peak = 0;
+    for (let i = x * step; i < Math.min(samples.length, (x + 1) * step); i++)
+      peak = Math.max(peak, Math.abs(samples[i]));
+    const y = peak * c.height * 0.48;
+    ctx.moveTo(x, c.height / 2 - y); ctx.lineTo(x, c.height / 2 + y);
+  }
+  ctx.stroke();
+}
+
+function downloadWav() {
+  if (!lastSamples) return;
+  const n = lastSamples.length, buf = new ArrayBuffer(44 + n * 2), v = new DataView(buf);
+  const wstr = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+  wstr(0, "RIFF"); v.setUint32(4, 36 + n * 2, true); wstr(8, "WAVEfmt ");
+  v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, 24000, true); v.setUint32(28, 48000, true);
+  v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+  wstr(36, "data"); v.setUint32(40, n * 2, true);
+  for (let i = 0; i < n; i++) v.setInt16(44 + i * 2, Math.round(lastSamples[i] * 32767), true);
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([buf], { type: "audio/wav" }));
+  a.download = "sanotts-qr-en.wav"; a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+$("speak").addEventListener("click", speak);
+$("wav").addEventListener("click", downloadWav);
+$("preset2").addEventListener("click", () => {
+  $("text").value = "The quick brown fox jumps over the lazy dog. This tiny voice was printed on paper.";
+  speak();
+});
+init();
+</script>
+</body>
+</html>
