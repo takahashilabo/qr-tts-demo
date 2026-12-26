@@ -81,10 +81,10 @@ mkdir qr-tts && cd qr-tts
 git clone https://github.com/Ampixa/sanoTTS.git
 
 # Pythonパッケージ
-pip install segno numpy
-pip install sanotts            # 推論ランタイム（MIT、numpyのみ）
-pip install "sanotts[ja]"      # 日本語 ja-nano を使う場合
-pip install "sanotts[piper]"   # 110k nano各言語＋英語音素化
+uv pip install segno numpy
+uv pip install sanotts            # 推論ランタイム（MIT、numpyのみ）
+uv pip install "sanotts[ja]"      # 日本語 ja-nano を使う場合
+uv pip install "sanotts[piper]"   # 110k nano各言語＋英語音素化
 ```
 
 > 外部コードを実行する前に中身を確認するのが原則です。
@@ -99,7 +99,7 @@ cd sanoTTS
 python3 qr/qr_to_tts.py --inspect qr/sanotts_9k_qr.png
 
 # QRから直接合成してWAV保存（英文→音素はpiper経由）
-pip install "sanotts[piper]" opencv-python-headless
+uv pip install "sanotts[piper]" opencv-python-headless
 python3 qr/qr_to_tts.py qr/sanotts_9k_qr.png \
   "Every weight of this voice fits inside a single QR code." -o out.wav
 ```
@@ -112,7 +112,7 @@ python3 qr/qr_to_tts.py qr/sanotts_9k_qr.png \
 
 ```bash
 # Hugging Face から取得（ja-nano は CC0）
-pip install huggingface_hub
+uv pip install huggingface_hub
 huggingface-cli download ampixa/sanoTTS --include "ja-kokoro-nano/*" \
   --local-dir ./ja-nano
 ls -la ja-nano/ja-kokoro-nano/
@@ -148,7 +148,7 @@ import math
 import os
 import sys
 
-import segno  # pip install segno
+import segno  # uv pip install segno
 
 BODY = 2900  # QR 1枚あたりの本文バイト数（ヘッダ込みで2,915B < 上限2,953B）
 
