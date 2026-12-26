@@ -81,7 +81,7 @@ uv init qr-tts && cd qr-tts
 git clone https://github.com/Ampixa/sanoTTS.git
 
 # Pythonパッケージ（uv add で依存に追加され、.venvにインストールされる）
-uv add segno numpy
+uv add segno numpy opencv-python-headless
 uv add sanotts            # 推論ランタイム（MIT、numpyのみ）
 uv add "sanotts[ja]"      # 日本語 ja-nano を使う場合
 uv add "sanotts[piper]"   # 110k nano各言語＋英語音素化
